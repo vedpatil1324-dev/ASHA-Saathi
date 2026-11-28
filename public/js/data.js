@@ -250,3 +250,86 @@ function permute(arr) { if (arr.length <= 1) return [arr.slice()]; var out = [];
 var WAVE = [8, 14, 22, 12, 18, 26, 10, 16, 24, 14, 8, 20, 28, 16, 10, 22, 14, 18, 26, 12, 8, 16, 20, 10];
 
 var INIT = { li: 0, w: 0, gap: 0, playing: true, sheet: false, sq: 0, vi: 0, screen: "home", checked: {}, ask: -1, consent: true, done: [0], vtab: "today", nh: 1, houseAdded: true, chat: [1], recOpen: 0, homeTab: "today" };
+
+/* ---------- ASHA incentives (NHSRC "ASHA Incentive", January 2025; rural rates) ---------- */
+// kw: words (Hinglish + Hindi + English) that tell Saathi this work was done.
+var INCENTIVES = [
+  { id: "vhnd", prog: "Routine monthly work", act: "Mobilising and attending VHND", amt: 200, cond: "Per session", kw: ["vhnd", "poshan diwas", "टीकाकरण दिवस", "village health day"], approver: "ANM" },
+  { id: "vhsnc", prog: "Routine monthly work", act: "Guiding the monthly VHSNC / MAS meeting", amt: 150, cond: "Per month", kw: ["vhsnc", "samiti", "समिति", "mahila arogya", "mas meeting"], approver: "MO, PHC" },
+  { id: "phcmeet", prog: "Routine monthly work", act: "Attending the monthly PHC meeting", amt: 150, cond: "Per month", kw: ["phc meeting", "block meeting", "मीटिंग"], approver: "MO, PHC" },
+  { id: "linelist", prog: "Routine monthly work", act: "Household line listing", amt: 300, cond: "Start of the year, updated every 6 months", kw: ["naya ghar", "new household", "survey", "line list", "सर्वे", "parivar ka naam"], approver: "ANM" },
+  { id: "register", prog: "Routine monthly work", act: "Village health register, birth and death registration", amt: 300, cond: "Per month", kw: ["register", "रजिस्टर", "janam", "death", "मृत्यु"], approver: "ANM" },
+  { id: "duelist", prog: "Routine monthly work", act: "Due lists: immunisation, ANC, eligible couples", amt: 300, cond: "Per list, per month", kw: ["due list", "list banayi", "सूची"], approver: "ANM" },
+  { id: "anc", prog: "Pregnancy (JSY)", act: "Ensuring antenatal care", amt: 300, cond: "After her ANC check-ups are done", kw: ["garbh", "गर्भ", "pregnant", "anc", "pet se", "जांच", "pregnancy"], approver: "ANM" },
+  { id: "inst", prog: "Pregnancy (JSY)", act: "Facilitating delivery in a hospital", amt: 300, cond: "After the delivery at a facility", kw: ["delivery", "डिलीवरी", "hospital le gayi", "prasav", "प्रसव", "janam hospital"], approver: "MO" },
+  { id: "epmsma", prog: "Pregnancy (JSY)", act: "Taking a high-risk pregnant woman to the facility (E-PMSMA)", amt: 300, cond: "₹300, plus ₹100 per visit for up to 3 visits", kw: ["high risk", "sujan", "सूजन", "sar dard", "bp zyada", "khoon kam", "anaemia"], approver: "MO" },
+  { id: "epmsma45", prog: "Pregnancy (JSY)", act: "Healthy outcome for a high-risk pregnancy", amt: 500, cond: "Mother and baby well 45 days after delivery", kw: [], approver: "MO" },
+  { id: "mdeath", prog: "Pregnancy (JSY)", act: "Reporting a maternal death within 24 hours", amt: 200, cond: "Phone the PHC Medical Officer", kw: ["maut", "मौत", "death of woman"], approver: "MO" },
+  { id: "hbnc", prog: "Newborn and child", act: "Newborn and mother home visits (HBNC)", amt: 250, cond: "After 6 visits (hospital birth) or 7 (home birth)", kw: ["newborn", "naya bachcha", "नवजात", "janam ke baad", "baby", "naal", "नाल", "doodh peeta"], approver: "ANM" },
+  { id: "hbyc", prog: "Newborn and child", act: "Young child home visits (HBYC)", amt: 250, cond: "₹50 per visit at 3, 6, 9, 12 and 15 months", kw: ["9 mahine", "chhota bachcha", "toddler", "hbyc", "khana khilana"], approver: "ANM" },
+  { id: "lbw", prog: "Newborn and child", act: "Follow-up of low-weight or SNCU babies", amt: 50, cond: "Per quarter, 3 months to 1 year", kw: ["kam wajan", "कम वजन", "sncu", "low weight"], approver: "ANM" },
+  { id: "fullimm", prog: "Immunisation", act: "Full immunisation of a child under 1", amt: 100, cond: "When all vaccines under 1 year are done", kw: ["sab teeke", "saare teeke", "teeke lag", "सारे टीके", "full immunisation", "teeka", "टीका", "vaccine"], approver: "ANM" },
+  { id: "imm2", prog: "Immunisation", act: "Complete immunisation up to 2 years", amt: 75, cond: "After the 1–2 year vaccines", kw: ["booster", "do saal", "2 saal ke teeke"], approver: "ANM" },
+  { id: "riday", prog: "Immunisation", act: "Mobilising children for a routine immunisation session", amt: 150, cond: "Per session", kw: ["teeka diwas", "session", "bachchon ko laayi"], approver: "ANM" },
+  { id: "space2", prog: "Family planning", act: "Couple keeps a 2-year gap after marriage", amt: 500, cond: "Paid after 2 years", kw: ["shaadi", "शादी", "gap rakh", "antar rakh", "अंतर रख"], approver: "ANM" },
+  { id: "space3", prog: "Family planning", act: "Couple keeps a 3-year gap after the first child", amt: 500, cond: "Paid after 3 years", kw: ["doosra bachcha", "पहला बच्चा", "first child", "spacing"], approver: "ANM" },
+  { id: "antara", prog: "Family planning", act: "Antara injection (MPA)", amt: 100, cond: "Per dose", kw: ["antara", "अंतरा", "injection", "suyi"], approver: "ANM" },
+  { id: "ppiucd", prog: "Family planning", act: "Escorting for PPIUCD (Copper-T after delivery)", amt: 150, cond: "Per case", kw: ["copper", "कॉपर", "ppiucd", "iucd"], approver: "MO" },
+  { id: "cbac", prog: "NCD screening", act: "CBAC form for a person aged 30+", amt: 10, cond: "Per person, one time", kw: ["cbac", "bp sugar", "screening", "sugar", "शुगर", "beedi", "बीड़ी", "kamar"], approver: "CHO" },
+  { id: "ncdfu", prog: "NCD screening", act: "Follow-up of BP, diabetes or cancer treatment", amt: 50, cond: "Per case, to start and keep treatment", kw: ["bp ki dawai", "sugar ki dawai", "दवाई", "follow up", "medicine daily"], approver: "CHO" },
+  { id: "abha", prog: "Other", act: "ABHA ID created and seeded", amt: 10, cond: "Per account", kw: ["abha", "आभा", "health id", "aadhaar"], approver: "ANM" },
+  { id: "tbcure", prog: "Tuberculosis", act: "TB treatment supporter", amt: 1000, cond: "When treatment is completed or cured", kw: ["tb ki dawai", "dots", "goli roz", "7 mein se", "treatment supporter"], approver: "STS, TB unit" },
+  { id: "tbinf", prog: "Tuberculosis", act: "Referring a person with TB symptoms (informant)", amt: 500, cond: "If TB is confirmed after referral", kw: ["khansi", "खांसी", "cough", "pasina", "पसीना", "balgam", "बलगम", "tb"], approver: "STS, TB unit" },
+  { id: "tbbank", prog: "Tuberculosis", act: "Seeding the patient's bank details in Ni-kshay", amt: 50, cond: "Within 15 days of treatment start", kw: ["paisa nahi aaya", "nikshay", "निक्षय", "bank", "500 rupaye"], approver: "STS, TB unit" },
+  { id: "tpt", prog: "Tuberculosis", act: "TB preventive treatment completed", amt: 250, cond: "Per person", kw: ["ghar mein kisi aur", "contact", "preventive"], approver: "STS, TB unit" },
+  { id: "malaria", prog: "Malaria and fevers", act: "Blood slide or rapid test for malaria", amt: 15, cond: "Per test", kw: ["thand", "kaanp", "कांप", "thand lagke bukhar", "malaria", "मलेरिया", "rdt"], approver: "MPW" },
+  { id: "malariatx", prog: "Malaria and fevers", act: "Complete treatment of a malaria (Pf) case", amt: 200, cond: "Per confirmed case", kw: ["malaria positive", "malaria ki dawai"], approver: "MPW" },
+  { id: "dengue", prog: "Malaria and fevers", act: "Dengue and chikungunya source reduction", amt: 200, cond: "₹1 per house, up to 200 houses a month", kw: ["machhar", "मच्छर", "paani jama", "dengue", "डेंगू", "larva"], approver: "MPW" },
+  { id: "leprosy", prog: "Leprosy", act: "Early referral of a leprosy case", amt: 250, cond: "Per confirmed case", kw: ["daag", "दाग", "sunn", "सुन्न", "patch", "leprosy", "कुष्ठ"], approver: "MO" },
+  { id: "sam", prog: "Nutrition", act: "Referring a severely malnourished child to NRC", amt: 300, cond: "₹100 referral, ₹200 follow-up", kw: ["bahut kamzor", "कमजोर", "sukha", "nrc", "kuposhan", "कुपोषण"], approver: "MO" },
+  { id: "ifa", prog: "Nutrition", act: "IFA compliance (Anaemia Mukt Bharat)", amt: 50, cond: "Per woman per month (₹100 per child 6–59 months)", kw: ["ifa", "iron", "laal goli", "आयरन"], approver: "ANM" },
+  { id: "toilet", prog: "Other", act: "Motivating a household to build and use a toilet", amt: 75, cond: "Per household", kw: ["toilet", "शौचालय", "sauchalay", "latrine"], approver: "Gram panchayat" }
+];
+// Which incentives each visit counts toward. "need" = items that must be captured in the visit.
+var VISIT_INC = {
+  nb: [{ inc: "hbnc", st: "waiting", note: "This is visit 3 of 6. ₹250 is paid once all 6 are checked." }],
+  pg: [{ inc: "anc", st: "building", note: "Counts toward ₹300 once her ANC check-ups are done." },
+       { inc: "epmsma", st: "waiting", need: ["swelling", "headache"], note: "Swelling with headache is high risk. Take her to the PHC for E-PMSMA: ₹300 + ₹100 a visit." },
+       { inc: "ifa", st: "waiting", need: ["ifa"], note: "Restart her IFA tablets; ₹50 a month when she takes them." }],
+  ncd: [{ inc: "cbac", st: "waiting", need: ["age"], note: "₹10 for this CBAC form." },
+        { inc: "tbinf", st: "building", need: ["cough"], note: "Cough and night sweats: refer for a TB test. ₹500 if TB is confirmed." },
+        { inc: "ncdfu", st: "building", need: ["family"], note: "Score 7: refer for a BP and sugar check. ₹50 once treatment starts." }],
+  tb: [{ inc: "tbcure", st: "building", note: "Each weekly visit counts. ₹1,000 when Ramesh completes treatment." },
+       { inc: "tbbank", st: "waiting", need: ["payment"], note: "His ₹500 payment has not come. Seed his bank details in Ni-kshay: ₹50." }]
+};
+var EARN_STATIC = [
+  { who: "Kamla ji", what: "Follow-up of BP treatment", amt: 50, st: "approved", when: "today", time: "Today 8:40", note: "In the next payment" },
+  { who: "Savita", what: "Facilitating delivery in a hospital (JSY)", amt: 300, st: "waiting", when: "today", time: "Today 8:05", approver: "MO, PHC", note: "MO checks the delivery record at the PHC" },
+  { who: "Pooja", what: "ABHA ID created and seeded", amt: 10, st: "waiting", when: "week", time: "Yesterday", approver: "ANM Kavita", note: "ANM confirms the ABHA ID in RCH" },
+  { who: "Golu", what: "Full immunisation of a child under 1", amt: 100, st: "approved", when: "week", time: "Tue 24 Nov", note: "In the next payment" },
+  { who: "Ward 4 VHND", what: "Mobilising and attending VHND", amt: 200, st: "approved", when: "week", time: "Mon 23 Nov", note: "In the next payment" },
+  { who: "Monthly routine work", what: "Meetings, registers and due lists for November", amt: 1500, st: "waiting", when: "month", time: "November", approver: "MO, PHC", note: "VHSNC ₹150 · PHC meeting ₹150 · register ₹300 · 3 due lists ₹900. MO signs on 30 Nov." },
+  { who: "October payment", what: "Paid to your bank (DBT)", amt: 4850, st: "paid", when: "month", time: "10 Nov", note: "Received in your SBI account" },
+  { who: "Ramesh", what: "Referring a person with TB symptoms (informant)", amt: 500, st: "paid", when: "month", time: "10 Nov", note: "TB was confirmed after your referral" }
+];
+var PAY_ST = {
+  paid: { label: "Paid", bg: "#3B6BE0", fg: "#FFFFFF" },
+  approved: { label: "Approved", bg: "#DCE6FF", fg: "#13286E" },
+  waiting: { label: "Waiting for approval", bg: "#FFEBC7", fg: "#6B4A00" },
+  building: { label: "In progress", bg: "#EEF2FC", fg: "#4A4F6A" }
+};
+var FIND_EXAMPLES = ["Took a woman to the hospital for delivery", "Bachche ko saare teeke lag gaye", "Do hafte se khansi aur raat ko pasina", "Thand lagke bukhar aata hai", "Naya ghar, parivaar ka naam likha", "Antara injection lagwaya"];
+var NEXT_PAYMENT_DATE = "10 Dec";
+function rupees(n) { return "₹" + Number(n).toLocaleString("en-IN"); }
+function incById(id) { for (var i = 0; i < INCENTIVES.length; i++) if (INCENTIVES[i].id === id) return INCENTIVES[i]; return null; }
+// Find incentives that match what the ASHA says she did (used when she is not sure what counts).
+function findIncentives(text) {
+  var t = " " + String(text || "").toLowerCase() + " ";
+  var scored = INCENTIVES.map(function (inc) {
+    var n = inc.kw.filter(function (k) { return t.indexOf(k.toLowerCase()) >= 0; }).length;
+    var words = inc.act.toLowerCase().split(/[^a-z]+/).filter(function (w) { return w.length > 4 && t.indexOf(w) >= 0; }).length;
+    return { inc: inc, score: n * 2 + words };
+  }).filter(function (x) { return x.score > 0; });
+  scored.sort(function (a, b) { return b.score - a.score; });
+  return scored.slice(0, 3).map(function (x) { return x.inc; });
+}

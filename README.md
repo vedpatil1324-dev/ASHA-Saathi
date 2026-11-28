@@ -40,6 +40,8 @@ Open **http://localhost:3000** in **Chrome** (or Edge).
 4. **Finish · check the form.** Every field shows the exact words it came from. Amber **Please check** needs a tap on **Looks right**. Rose **Not asked** was missed.
 5. **Before you leave** gives advice for the family. Tap **Haan, save and share**. The visit is marked done, the map route updates, and **Records** shows where it was saved.
 
+6. **Earnings** (new tab) shows what you earned today, this week or this month, split into **Paid**, **Approved** (in the next payment) and **Waiting for approval**, with who has to approve each one and a **Remind** button. Home has a small earnings card, and every saved visit and record shows its pay.
+
 **Also:**
 - **Visits → New household** registers a family by voice (a demo).
 - **Ask** is a chat: type or tap the mic and ask, for example, "newborn ko bukhar hai kya karun".
@@ -58,6 +60,24 @@ Open **http://localhost:3000** in **Chrome** (or Edge).
 The pregnancy, NCD (CBAC) and TB visits have their own phrases too; see `public/js/extract.js`.
 
 ---
+
+## Pay and incentives
+
+Amounts come from the NHSRC **ASHA Incentive** list (January 2025, rural rates), stored in `public/js/data.js` (`INCENTIVES`).
+
+- **Per visit:** at the end of each visit, Saathi lists the incentives that visit counts toward. It works these out from what was heard. For example, swelling with headache in pregnancy gives E-PMSMA (₹300 + ₹100 a visit), and cough with night sweats in an NCD screening gives the TB informant incentive (₹500 if TB is confirmed). Each shows when it is paid and who approves it.
+- **Not sure what counts?** On Earnings, the ASHA says or types what she did in her own words, for example "delivery ke liye hospital le gayi" or "bachche ko saare teeke lag gaye". Saathi finds the matching incentive, and she can add it to her claims.
+- **All incentives:** the full list, grouped by programme, with the amount and condition for each.
+
+## Two voices in live mode
+
+Browsers turn speech into text but don't say who spoke. Saathi measures each sentence's voice (median pitch and brightness) and keeps a profile for the ASHA and one for the family:
+
+- The first sentence of a visit, usually her greeting, teaches it the ASHA's voice.
+- Each new sentence goes to the closer voice. Questions ("kya", "kitna", "?") lean towards the ASHA.
+- The ASHA's lines sit on the right in blue and the family's on the left in white.
+- Questions and advice from the ASHA don't fill the form. A short family answer ("haan, thoda tel") takes its meaning from the ASHA's last question.
+- If a bubble lands on the wrong side, **tap it** to switch, and Saathi relearns both voices.
 
 ## How it works
 

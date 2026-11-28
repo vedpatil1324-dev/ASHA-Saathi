@@ -101,6 +101,27 @@
             </div>
           </div>
 
+
+          <div class="col rise card" style="width:354px;margin-top:16px;gap:10px;padding:14px 16px;border-radius:24px;animation-delay:.08s">
+            <div class="row st" style="justify-content:space-between">
+              <p class="t14 w6 nw">Your earnings</p>
+              <div role="tablist" aria-label="Earnings period" class="row" style="padding:2px;border-radius:999px;background:#EEF2FC">
+                <sc-for list="{{ earn.tabs }}" as="t">
+                  <button type="button" role="tab" aria-selected="{{ t.sel }}" onClick="{{ t.go }}" class="t11 w6 nw" style="padding:3px 10px;border-radius:999px;background:{{ t.homeBg }};color:{{ t.homeFg }}">{{ t.short }}</button>
+                </sc-for>
+              </div>
+            </div>
+            <button type="button" class="row st" onClick="{{ goEarnings }}" style="gap:12px">
+              <span class="row t17 w7" style="width:44px;height:44px;border-radius:12px;background:#FFEBC7;color:#6B4A00;justify-content:center;flex-shrink:0">₹</span>
+              <span class="col f1">
+                <span style="font-family:'DM Sans','DM Sans Local',Poppins,sans-serif;font-weight:700;font-size:24px;line-height:28px;color:#1B1F3B">{{ earn.total }}</span>
+                <span class="t11 w4 mut nw">{{ earn.label }}</span>
+              </span>
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true" style="flex-shrink:0"><path d="M7.5 15L12.5 10L7.5 5" stroke-width="1.66667" stroke-linecap="round" stroke-linejoin="round" stroke="#13286E"></path></svg>
+            </button>
+            <button type="button" onClick="{{ goEarnings }}" class="t11 w6 st" style="padding:6px 10px;border-radius:10px;background:#FFEBC7;color:#6B4A00">{{ earn.homeLine }} →</button>
+          </div>
+
           <sc-if value="{{ hasPending }}">
             <div class="row" style="width:354px;justify-content:space-between;margin-top:21px">
               <p class="t17 w6 nw">Next visits</p>
@@ -396,10 +417,11 @@
         <div class="scr st" style="flex:1 1 0;min-height:0;background:#EEF2FC;display:flex;flex-direction:column-reverse">
           <div class="col st" style="gap:10px;padding:8px 16px 12px">
             <sc-if value="{{ noLines }}"><p class="t13 w4 mut st" style="text-align:center;padding:18px 8px">Talk with the family as usual. Saathi writes what it hears here and ticks the checklist.</p></sc-if>
+            <sc-if value="{{ speakerHint }}"><p class="t11 w5 mut st" style="text-align:center">Saathi learns your voice from your first sentence. Wrong side? Tap the bubble.</p></sc-if>
             <sc-for list="{{ allLines }}" as="ln">
               <div class="col st rise" style="align-items:{{ ln.align }};gap:4px;opacity:{{ ln.op }}">
                 <p class="t11 w6 mut nw">{{ ln.who }}</p>
-                <div class="bub" style="background:{{ ln.bg }};box-shadow:{{ ln.bdr }}"><p class="t13 w4" style="width:244px;color:{{ ln.fg }}">{{ ln.text }}</p></div>
+                <div class="bub" title="{{ ln.tip }}" onClick="{{ ln.flip }}" style="background:{{ ln.bg }};box-shadow:{{ ln.bdr }}"><p class="t13 w4" style="width:244px;color:{{ ln.fg }}">{{ ln.text }}</p></div>
                 <sc-if value="{{ ln.hasCaps }}">
                   <div class="row" style="gap:4px;flex-wrap:wrap">
                     <sc-for list="{{ ln.caps }}" as="cp">
@@ -443,6 +465,26 @@
             </sc-for>
           </div>
         </sc-for>
+        <div class="col st card rise" style="gap:8px;padding:12px 14px;border-radius:20px;box-shadow:inset 0 0 0 1px #FFD9A0">
+          <div class="row st" style="gap:12px">
+            <span class="row t14 w7" style="width:34px;height:34px;border-radius:12px;background:#FFEBC7;color:#6B4A00;justify-content:center;flex-shrink:0">₹</span>
+            <span class="col f1"><span class="t11 w6 mut st">Pay for this visit · {{ visitPay.count }}</span><span class="t14 w6 st">{{ visitPay.head }}</span></span>
+          </div>
+          <sc-for list="{{ visitPay.items }}" as="pi">
+            <div class="col st" style="gap:4px;padding:8px 10px;border-radius:12px;background:#FFF8EC">
+              <div class="row st" style="justify-content:space-between;gap:8px">
+                <p class="t12 w6 f1">{{ pi.act }}</p>
+                <p class="t12 w7 nw">{{ pi.amt }}</p>
+              </div>
+              <p class="t11 w4 mut st">{{ pi.note }}</p>
+              <span class="t11 w6 nw" style="padding:2px 8px;border-radius:999px;background:{{ pi.stBg }};color:{{ pi.stFg }}">{{ pi.stLabel }}</span>
+            </div>
+          </sc-for>
+          <div class="row st" style="justify-content:space-between">
+            <p class="t11 w4 mut">From the NHM ASHA incentive list (Jan 2025)</p>
+            <button type="button" onClick="{{ goEarnings }}" class="t11 w6 nw" style="color:#1B3FA8">Track in Earnings →</button>
+          </div>
+        </div>
       </div>
     </sc-if>
 
@@ -501,6 +543,26 @@
             </div>
           </sc-for>
         </div>
+        <div class="col st card rise" style="gap:8px;padding:12px 14px;border-radius:20px;box-shadow:inset 0 0 0 1px #FFD9A0">
+          <div class="row st" style="gap:12px">
+            <span class="row t14 w7" style="width:34px;height:34px;border-radius:12px;background:#FFEBC7;color:#6B4A00;justify-content:center;flex-shrink:0">₹</span>
+            <span class="col f1"><span class="t11 w6 mut st">Pay for this visit · {{ visitPay.count }}</span><span class="t14 w6 st">{{ visitPay.head }}</span></span>
+          </div>
+          <sc-for list="{{ visitPay.items }}" as="pi">
+            <div class="col st" style="gap:4px;padding:8px 10px;border-radius:12px;background:#FFF8EC">
+              <div class="row st" style="justify-content:space-between;gap:8px">
+                <p class="t12 w6 f1">{{ pi.act }}</p>
+                <p class="t12 w7 nw">{{ pi.amt }}</p>
+              </div>
+              <p class="t11 w4 mut st">{{ pi.note }}</p>
+              <span class="t11 w6 nw" style="padding:2px 8px;border-radius:999px;background:{{ pi.stBg }};color:{{ pi.stFg }}">{{ pi.stLabel }}</span>
+            </div>
+          </sc-for>
+          <div class="row st" style="justify-content:space-between">
+            <p class="t11 w4 mut">From the NHM ASHA incentive list (Jan 2025)</p>
+            <button type="button" onClick="{{ goEarnings }}" class="t11 w6 nw" style="color:#1B3FA8">Track in Earnings →</button>
+          </div>
+        </div>
       </div>
     </sc-if>
 
@@ -533,6 +595,130 @@
             </sc-if>
           </div>
         </div>
+      </div>
+    </sc-if>
+
+
+    <!-- ===================== EARNINGS ===================== -->
+    <sc-if value="{{ isEarnings }}">
+      <div data-key="earnings" class="screen scr col" style="position:absolute;inset:0;gap:12px;padding:24px 16px 16px">
+        <div class="col st" style="gap:2px">
+          <p class="t24 w7">Earnings</p>
+          <p class="t11 w4 mut">What you have earned, and what still needs approval</p>
+        </div>
+        <div role="tablist" aria-label="Earnings period" class="row st card" style="border-radius:999px;box-shadow:inset 0 0 0 1px #9DB5F5;overflow:hidden">
+          <sc-for list="{{ earn.tabs }}" as="t">
+            <button type="button" role="tab" aria-selected="{{ t.sel }}" onClick="{{ t.go }}" class="row f1 t12 w6 nw" style="height:44px;justify-content:center;background:{{ t.bg }};color:{{ t.fg }}">{{ t.label }}</button>
+          </sc-for>
+        </div>
+        <div class="col st rise" style="gap:10px;padding:16px 18px;border-radius:24px;background:linear-gradient(145.6deg,#3B6BE0 14.6%,#2D54B2 93.1%);color:#FFFFFF;box-shadow:0 10px 26px rgba(46,36,128,0.22)">
+          <p class="t11 w5" style="opacity:0.8">{{ earn.label }}</p>
+          <p style="font-family:'DM Sans','DM Sans Local',Poppins,sans-serif;font-weight:700;font-size:34px;line-height:36px;letter-spacing:-0.02em">{{ earn.total }}</p>
+          <div class="row st" style="height:8px;border-radius:4px;overflow:hidden;background:rgba(255,255,255,0.18)">
+            <span class="fill" style="height:8px;width:{{ earn.paidW }}%;background:#FFFFFF"></span>
+            <span class="fill" style="height:8px;width:{{ earn.apprW }}%;background:#9DB5F5"></span>
+            <span class="fill" style="height:8px;width:{{ earn.waitW }}%;background:#FFD1CE"></span>
+          </div>
+          <div class="row st" style="gap:8px;align-items:flex-start">
+            <div class="col f1"><span class="row t11 w4 nw" style="gap:6px"><span style="width:8px;height:8px;border-radius:4px;background:#FFFFFF"></span>Paid</span><span class="t14 w6">{{ earn.paid }}</span></div>
+            <div class="col f1"><span class="row t11 w4 nw" style="gap:6px"><span style="width:8px;height:8px;border-radius:4px;background:#9DB5F5"></span>Approved</span><span class="t14 w6">{{ earn.approved }}</span></div>
+            <div class="col f1"><span class="row t11 w4 nw" style="gap:6px"><span style="width:8px;height:8px;border-radius:4px;background:#FFD1CE"></span>Waiting</span><span class="t14 w6">{{ earn.waiting }}</span></div>
+          </div>
+        </div>
+        <div class="row st card rise" style="gap:12px;padding:12px 14px;border-radius:18px">
+          <span class="row" style="width:34px;height:34px;border-radius:12px;background:#DCE6FF;justify-content:center;flex-shrink:0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#13286E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="3"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg></span>
+          <span class="col f1"><span class="t12 w6">Next payment</span><span class="t11 w4 mut st">{{ earn.next }}</span></span>
+        </div>
+        <div class="col st rise" style="gap:10px;padding:14px 16px;border-radius:20px;background:#DCE6FF">
+          <div class="row st" style="gap:8px">
+            <svg width="28.8" height="28.8" viewBox="0 0 38 38" fill="none" aria-hidden="true"><rect width="38" height="38" rx="19" fill="#3B6BE0"></rect><path d="M17.41 9.95c.34-1.75 2.84-1.75 3.18 0l.06.3c.75 3.89 3.79 6.93 7.68 7.68l.3.06c1.75.34 1.75 2.84 0 3.18l-.3.06c-3.89.75-6.93 3.79-7.68 7.68l-.06.3c-.34 1.75-2.84 1.75-3.18 0l-.06-.3c-.75-3.89-3.79-6.93-7.68-7.68l-.3-.06c-1.75-.34-1.75-2.84 0-3.18l.3-.06c3.89-.75 6.93-3.79 7.68-7.68z" fill="white"></path></svg>
+            <span class="col f1"><span class="t14 w6" style="color:#13286E">Not sure what counts?</span><span class="t11 w4" style="color:#13286E">Say what you did, even in Hinglish. Saathi finds the incentive.</span></span>
+          </div>
+          <input type="text" aria-label="What did you do?" placeholder="e.g. delivery ke liye hospital le gayi" onEnter="{{ earn.find }}" class="st t13 w4" style="height:44px;padding:0 16px;border-radius:999px;background:#FFFFFF;box-shadow:inset 0 0 0 1px #9DB5F5">
+          <div class="row st" style="flex-wrap:wrap;gap:6px">
+            <sc-for list="{{ earn.examples }}" as="ex">
+              <button type="button" onClick="{{ ex.ask }}" class="t11 w6 nw card" style="padding:6px 10px;border-radius:12px;box-shadow:inset 0 0 0 1px #9DB5F5;color:#1B3FA8">{{ ex.q }}</button>
+            </sc-for>
+          </div>
+          <sc-if value="{{ earn.hasFind }}">
+            <p class="t11 w6 st" style="color:#13286E">You said: “{{ earn.findQ }}”</p>
+            <sc-for list="{{ earn.findRes }}" as="fr">
+              <div class="col st card rise" style="gap:6px;padding:12px 14px;border-radius:16px">
+                <div class="row st" style="justify-content:space-between;gap:8px">
+                  <span class="col f1"><span class="t11 w6 mut">{{ fr.prog }}</span><span class="t13 w6 st">{{ fr.act }}</span></span>
+                  <span class="t17 w7 nw">{{ fr.amt }}</span>
+                </div>
+                <p class="t11 w4 mut st">{{ fr.cond }} · {{ fr.approver }}</p>
+                <button type="button" onClick="{{ fr.add }}" class="t11 w6 nw" style="padding:7px 14px;border-radius:999px;background:{{ fr.addBg }};color:{{ fr.addFg }}">{{ fr.addLabel }}</button>
+              </div>
+            </sc-for>
+            <sc-if value="{{ earn.noFind }}">
+              <p class="t13 w4 st card" style="padding:12px 14px;border-radius:16px">No matching incentive found. Saathi has noted it for ANM Kavita to check.</p>
+            </sc-if>
+          </sc-if>
+        </div>
+        <div class="row st" style="justify-content:space-between;margin-top:4px">
+          <p class="t17 w6 nw">Waiting for approval</p>
+          <p class="t11 w6 nw" style="color:#6B4A00">{{ earn.waitCount }} · {{ earn.waitSum }}</p>
+        </div>
+        <sc-for list="{{ earn.waitingList }}" as="e">
+          <div class="col st card rise" style="gap:8px;padding:12px 14px;border-radius:20px">
+            <div class="row st" style="gap:12px">
+              <span class="row t14 w7" style="width:34px;height:34px;border-radius:12px;background:#FFEBC7;color:#6B4A00;justify-content:center;flex-shrink:0">₹</span>
+              <span class="col f1"><span class="t14 w6 nw">{{ e.who }}</span><span class="t11 w4 mut st">{{ e.what }}</span></span>
+              <span class="t14 w7 nw">{{ e.amt }}</span>
+            </div>
+            <p class="t11 w4 mut st">{{ e.note }}</p>
+            <div class="row st" style="justify-content:space-between">
+              <span class="t11 w6 nw" style="padding:4px 10px;border-radius:999px;background:#FFEBC7;color:#6B4A00">{{ e.approver }}</span>
+              <button type="button" onClick="{{ e.remind }}" class="t11 w6 nw card" style="padding:6px 14px;border-radius:999px;box-shadow:inset 0 0 0 1px {{ e.remindBorder }};color:{{ e.remindFg }}">{{ e.remindLabel }}</button>
+            </div>
+          </div>
+        </sc-for>
+        <sc-if value="{{ earn.hasBuilding }}">
+          <div class="row st" style="justify-content:space-between;margin-top:4px"><p class="t17 w6 nw">In progress</p><p class="t11 w6 nw mut">{{ earn.buildSum }} later</p></div>
+          <sc-for list="{{ earn.building }}" as="e">
+            <div class="row st card rise" style="gap:12px;padding:12px 14px;border-radius:20px;align-items:flex-start">
+              <span class="row t14 w7" style="width:34px;height:34px;border-radius:12px;background:#EEF2FC;color:#4A4F6A;justify-content:center;flex-shrink:0">₹</span>
+              <span class="col f1" style="gap:2px"><span class="t14 w6 st">{{ e.who }} · {{ e.amt }}</span><span class="t11 w4 mut st">{{ e.what }}</span><span class="t11 w4 mut st">{{ e.note }}</span></span>
+            </div>
+          </sc-for>
+        </sc-if>
+        <p class="t17 w6 nw" style="margin-top:4px">{{ earn.listTitle }}</p>
+        <div class="col st card" style="padding:4px 16px;border-radius:20px">
+          <sc-for list="{{ earn.list }}" as="e">
+            <div class="row st" style="gap:12px;padding:10px 0;box-shadow:inset 0 -1px 0 #EEF2FC">
+              <span class="col f1"><span class="t12 w6 nw">{{ e.who }}</span><span class="t11 w4 mut st">{{ e.what }} · {{ e.time }}</span></span>
+              <span class="col" style="align-items:flex-end;gap:2px">
+                <span class="t14 w7 nw">{{ e.amt }}</span>
+                <span class="t11 w6 nw" style="padding:2px 8px;border-radius:999px;background:{{ e.stBg }};color:{{ e.stFg }}">{{ e.stLabel }}</span>
+              </span>
+            </div>
+          </sc-for>
+        </div>
+        <div class="row st" style="justify-content:space-between;margin-top:4px">
+          <p class="t17 w6 nw">All ASHA incentives</p>
+          <p class="t11 w5 nw mut">NHM, Jan 2025</p>
+        </div>
+        <div class="col st card" style="padding:4px 16px;border-radius:20px">
+          <sc-for list="{{ earn.catalog }}" as="cg">
+            <button type="button" aria-expanded="{{ cg.exp }}" onClick="{{ cg.toggle }}" class="row st" style="gap:12px;padding:12px 0;box-shadow:inset 0 -1px 0 #EEF2FC">
+              <span class="col f1"><span class="t13 w6">{{ cg.name }}</span><span class="t11 w4 mut">{{ cg.count }}</span></span>
+              <span class="row t17 w6" style="width:28px;height:28px;border-radius:999px;background:#EEF2FC;color:#1B3FA8;justify-content:center">{{ cg.sign }}</span>
+            </button>
+            <sc-if value="{{ cg.open }}">
+              <div class="col st fade" style="gap:6px;padding:8px 0 12px">
+                <sc-for list="{{ cg.items }}" as="ci">
+                  <div class="row st" style="gap:10px;align-items:flex-start;padding:8px 10px;border-radius:12px;background:#F7F9FF">
+                    <span class="col f1"><span class="t12 w6 st">{{ ci.act }}</span><span class="t11 w4 mut st">{{ ci.cond }}</span></span>
+                    <span class="t12 w7 nw">{{ ci.amt }}</span>
+                  </div>
+                </sc-for>
+              </div>
+            </sc-if>
+          </sc-for>
+        </div>
+        <p class="t11 w4 mut st" style="text-align:center">Amounts from the NHSRC ASHA incentive list (January 2025), rural rates. States can add their own top-ups.</p>
       </div>
     </sc-if>
 
@@ -572,6 +758,11 @@
                   <p class="t11 w6 nw" style="color:{{ d.fg }}">{{ d.st }}</p>
                 </div>
               </sc-for>
+
+              <div class="row st fade" style="justify-content:space-between;padding:8px 10px;border-radius:12px;background:#FFF6E6">
+                <p class="t11 w6 nw" style="color:#6B4A00">Pay</p>
+                <p class="t11 w6 nw" style="color:#6B4A00">{{ r.pay }}</p>
+              </div>
               <p class="t11 w4 mut st fade">{{ r.docs }}</p>
             </sc-if>
           </div>
@@ -617,6 +808,7 @@
             <sc-if value="{{ n.isVisits }}"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true"><path d="M4.58333 3.66669H17.4167C18.4292 3.66669 19.25 4.4875 19.25 5.50002V17.4167C19.25 18.4292 18.4292 19.25 17.4167 19.25H4.58333C3.57081 19.25 2.75 18.4292 2.75 17.4167V5.50002C2.75 4.4875 3.57081 3.66669 4.58333 3.66669Z" stroke-width="1.83333" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"></path><path d="M7.33333 1.83331V5.49998M14.6667 1.83331V5.49998M2.75 9.16665H19.25" stroke-width="1.83333" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"></path></svg></sc-if>
             <sc-if value="{{ n.isAsk }}"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true"><path d="M19.25 13.75C19.25 14.2362 19.0568 14.7025 18.713 15.0464C18.3692 15.3902 17.9029 15.5833 17.4167 15.5833H6.41667L2.75 19.25V4.58333C2.75 4.0971 2.94315 3.63079 3.28697 3.28697C3.63079 2.94315 4.0971 2.75 4.58333 2.75H17.4167C17.9029 2.75 18.3692 2.94315 18.713 3.28697C19.0568 3.63079 19.25 4.0971 19.25 4.58333V13.75Z" stroke-width="1.83333" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"></path></svg></sc-if>
             <sc-if value="{{ n.isRecords }}"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true"><path d="M12.8337 2.75H5.50033C5.0141 2.75 4.54778 2.94315 4.20396 3.28697C3.86015 3.63079 3.66699 4.0971 3.66699 4.58333V17.4167C3.66699 17.9029 3.86015 18.3692 4.20396 18.713C4.54778 19.0568 5.0141 19.25 5.50033 19.25H16.5003C16.9866 19.25 17.4529 19.0568 17.7967 18.713C18.1405 18.3692 18.3337 17.9029 18.3337 17.4167V8.25L12.8337 2.75Z" stroke-width="1.83333" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"></path><path d="M12.833 2.75V8.25H18.333M7.33301 11.9167H14.6663M7.33301 15.5833H11.9163" stroke-width="1.83333" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"></path></svg></sc-if>
+            <sc-if value="{{ n.isEarn }}"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true"><rect x="2.75" y="5.5" width="16.5" height="12.83" rx="2.5" stroke-width="1.83333" stroke="currentColor"></rect><path d="M2.75 9.17H19.25" stroke-width="1.83333" stroke="currentColor"></path><path d="M14.67 13.75H16.04" stroke-width="1.83333" stroke-linecap="round" stroke="currentColor"></path><path d="M5.5 5.5L14.67 2.75L16.04 5.5" stroke-width="1.83333" stroke-linejoin="round" stroke="currentColor"></path></svg></sc-if>
           </span>
           <span class="t11 nw" style="font-weight:{{ n.w }}">{{ n.label }}</span>
         </button>

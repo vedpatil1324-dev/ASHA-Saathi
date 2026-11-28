@@ -29,7 +29,36 @@
   }
 
   function freshMic() {
-    return { lines: [], cap: {}, seq: [], interim: "", status: "idle", err: "", unclear: false, t0: 0 };
+    return { lines: [], cap: {}, seq: [], interim: "", status: "idle", err: "", unclear: false, t0: 0, voices: { asha: null, fam: null } };
+  }
+
+  /* ---------------- who is speaking? ----------------
+   * Browsers give text but not speakers, so Saathi keeps a small voice profile
+   * (median pitch and brightness) for the ASHA and for the family.
+   * The first sentence of a visit is the ASHA's greeting, which teaches her voice.
+   * After that each sentence goes to the closer profile; questions lean towards the ASHA.
+   * A wrong guess is fixed with one tap on the bubble.
+   */
+  var QUESTION = /\?|\b(kya|kaise|kitna|kitni|kitne|kab|kaun|kyun|kahan|kahaan|batao|bataiye|dikhaiye|dikhao|hai na|ho na)\b|क्या|कैसे|कितना|कितनी|कितने|कब|कौन|क्यों|कहाँ|बताइए|बताओ|दिखाइए/i;
+  function isQuestion(t) { return QUESTION.test(String(t || "")); }
+  function voiceDist(a, b) {
+    var d = Math.abs(Math.log(a.pitch / b.pitch)) / 0.18;            // pitch matters most
+    if (a.bright && b.bright) d += Math.abs(a.bright - b.bright) / (0.35 * b.bright);
+    return d;
+  }
+  function blend(prof, v) {
+    if (!prof) return { pitch: v.pitch, bright: v.bright, n: 1 };
+    var w = Math.min(prof.n, 6);
+    return { pitch: (prof.pitch * w + v.pitch) / (w + 1), bright: prof.bright && v.bright ? (prof.bright * w + v.bright) / (w + 1) : (prof.bright || v.bright), n: prof.n + 1 };
+  }
+  function whoSpoke(voices, v, text) {
+    var q = isQuestion(text);
+    if (!v) return q;                                // no voice data: questions are the ASHA's
+    if (!voices.asha) return true;                   // first sentence: her greeting
+    var dA = voiceDist(v, voices.asha) - (q ? 0.4 : 0);
+    if (!voices.fam) return dA < 1.0;                // clearly different voice → a new speaker
+    var dF = voiceDist(v, voices.fam) + (q ? 0.4 : 0);
+    return dA <= dF;
   }
 
   App.prototype.setState = function (patch) {
@@ -99,7 +128,7 @@
         onState: function (st, detail) { self.setState(function (s) { return { mic: Object.assign({}, s.mic, { status: st, err: detail }) }; }); },
         onInterim: function (t) { self.setState(function (s) { return { mic: Object.assign({}, s.mic, { interim: t, unclear: t ? false : s.mic.unclear }) }; }); },
         onUnclear: function () { self.heardUnclear(); },
-        onFinal: function (text, conf) { self.heardLine(text, conf); },
+        onFinal: function (text, conf, voice) { self.heardLine(text, conf, voice); },
         onLevel: function (bars) { self.state.level = bars; }
       });
     }
@@ -121,12 +150,27 @@
     });
   };
 
-  App.prototype.heardLine = function (text, conf) {
+  App.prototype.heardLine = function (text, conf, voice) {
     var self = this;
     var v = VISITS[this.state.vi];
     var res = X.extract(v.id, text, conf);
     if (res.unclear) { this.heardUnclear(); return; }
-    this.mergeFound(text, res.found);
+    var me = whoSpoke(this.state.mic.voices, voice, text);
+    var found;
+    if (me) {
+      // The ASHA's questions and advice are not answers. Only a measurement she
+      // reads out ("wajan 2.6 kilo hai") fills the form.
+      found = !isQuestion(text) && /\d/.test(text) ? res.found : [];
+      this._lastAsk = text;
+    } else {
+      found = res.found;
+      // Short answers ("haan, thoda tel") get their meaning from the ASHA's question.
+      if (!found.length && this._lastAsk) {
+        found = X.extract(v.id, this._lastAsk + " " + text, conf).found.map(function (f) { return Object.assign({}, f, { quote: text }); });
+      }
+    }
+    this.mergeFound(text, found, false, { me: me, voice: voice });
+    if (me) return;
     // Optional AI pass, only when the server has a key.
     if (this.state.ai.available) {
       var items = [];
@@ -138,8 +182,10 @@
     }
   };
 
-  App.prototype.mergeFound = function (text, found, fromAI) {
+  App.prototype.mergeFound = function (text, found, fromAI, sp) {
     this.setState(function (s) {
+      var voices = s.mic.voices;
+      if (sp && sp.voice) voices = sp.me ? { asha: blend(voices.asha, sp.voice), fam: voices.fam } : { asha: voices.asha, fam: blend(voices.fam, sp.voice) };
       var cap = Object.assign({}, s.mic.cap);
       var seq = s.mic.seq.slice();
       var lines = s.mic.lines.slice();
@@ -156,9 +202,21 @@
           if (lines[i].text === text) { lines[i] = Object.assign({}, lines[i], { caps: uniq(lines[i].caps.concat(caps)) }); break; }
         }
       } else {
-        lines.push({ who: "Heard", text: text, caps: caps });
+        lines.push({ who: sp && sp.me ? "Sunita" : "Family", me: !!(sp && sp.me), text: text, caps: caps, voice: sp && sp.voice });
       }
-      return { mic: Object.assign({}, s.mic, { lines: lines, cap: cap, seq: seq, interim: "", unclear: false }) };
+      return { mic: Object.assign({}, s.mic, { lines: lines, cap: cap, seq: seq, interim: "", unclear: false, voices: voices }) };
+    });
+  };
+
+  // One tap on a bubble swaps the speaker, and Saathi relearns both voices.
+  App.prototype.flipSpeaker = function (i) {
+    this.setState(function (s) {
+      var lines = s.mic.lines.slice();
+      var l = lines[i]; if (!l || l.noisy) return {};
+      lines[i] = Object.assign({}, l, { me: !l.me, who: l.me ? "Family" : "Sunita" });
+      var voices = { asha: null, fam: null };
+      lines.forEach(function (x) { if (x.voice) { if (x.me) voices.asha = blend(voices.asha, x.voice); else voices.fam = blend(voices.fam, x.voice); } });
+      return { mic: Object.assign({}, s.mic, { lines: lines, voices: voices }) };
     });
   };
 
@@ -304,7 +362,7 @@
     var lineView = function (l, text, caps, op) {
       return { who: l.who + (l.follow && l.me ? " · follow-up" : "") + (l.repeat ? " · repeat" : "") + (l.noisy && l.who !== "Unclear" ? " · noisy" : ""),
         text: text, align: l.me ? "flex-end" : "flex-start", bg: l.me ? "#3B6BE0" : "#FFFFFF", fg: l.me ? "#FFFFFF" : (l.noisy ? "#7A8099" : "#1B1F3B"),
-        bdr: l.noisy ? "inset 0 0 0 1.5px #F0A5AE" : "none", op: op, caps: caps, hasCaps: caps.length > 0 };
+        bdr: l.noisy ? "inset 0 0 0 1.5px #F0A5AE" : "none", op: op, caps: caps, hasCaps: caps.length > 0, flip: noop, tip: "" };
     };
     var noisyChip = [{ t: "Didn't catch that · asking again", bg: "#FFE3E0", fg: "#8C2F39" }];
 
@@ -317,13 +375,16 @@
       allLines = sc.slice(0, li).map(function (l) { return lineView(l, l.text, l.noisy ? noisyChip : l.caps.map(function (c) { return chipOfDemo(c, l); }), "1"); });
       if (!finished && s.w > 0) { var cl = sc[li]; allLines.push(lineView(cl, cl.text.split(" ").slice(0, s.w).join(" ") + " …", [], "0.8")); }
     } else {
-      Object.keys(s.mic.cap).forEach(function (id) { captured[id] = true; capValues[id] = s.mic.cap[id]; });
+      Object.keys(s.mic.cap).forEach(function (id) { if (v.items[id]) { captured[id] = true; capValues[id] = s.mic.cap[id]; } });
       seq = s.mic.seq.filter(function (id) { return order.indexOf(id) >= 0; });
-      allLines = s.mic.lines.map(function (l) {
-        var caps = l.noisy ? noisyChip : l.caps.map(function (id) { var c = s.mic.cap[id]; var t = TONE[(c && c.tone) || "ok"]; return { t: (v.items[id].c || v.items[id].k) + ": " + (c ? c.v : ""), bg: t.bg, fg: t.fg }; });
-        return lineView(l, l.text, caps, "1");
+      allLines = s.mic.lines.map(function (l, i) {
+        var caps = l.noisy ? noisyChip : l.caps.filter(function (id) { return v.items[id]; }).map(function (id) { var c = s.mic.cap[id]; var t = TONE[(c && c.tone) || "ok"]; return { t: (v.items[id].c || v.items[id].k) + ": " + (c ? c.v : ""), bg: t.bg, fg: t.fg }; });
+        var lv = lineView(l, l.text, caps, "1");
+        lv.flip = function () { self.flipSpeaker(i); };
+        lv.tip = l.noisy ? "" : "Tap to switch speaker";
+        return lv;
       });
-      if (s.mic.interim) allLines.push(lineView({ who: "Hearing" }, s.mic.interim + " …", [], "0.8"));
+      if (s.mic.interim) allLines.push(lineView({ who: "Hearing…" }, s.mic.interim + " …", [], "0.8"));
     }
     var capCount = order.filter(function (id) { return captured[id]; }).length;
     var allCaptured = capCount === order.length;
@@ -418,11 +479,12 @@
       var col = [];
       Object.keys(x.items).forEach(function (id) { var it = x.items[id]; if (it.chip && col.length < 5) col.push(it.chip); });
       recRaw.push({ person: x.person, type: x.typeLabel + " · Today " + DONE_TIMES[j], mono: { nb: "NB", pg: "PG", ncd: "NCD", tb: "TB" }[x.id], soft: x.soft, accent: x.accent,
-        collected: col, dests: x.dests.filter(function (d) { return d[0] !== "MCP" && d[0] !== "BP"; }).map(function (d) { return [d[1], d[2].indexOf("approve") >= 0 ? "Waiting for ANM" : (d[0] === "WA" ? "Posted" : "Synced")]; }), docs: x.docs });
+        pay: VISIT_INC[x.id].map(function (e) { var i = incById(e.inc); return rupees(i.amt) + " " + (e.st === "building" ? "later" : "waiting"); }).join(" · "), collected: col, dests: x.dests.filter(function (d) { return d[0] !== "MCP" && d[0] !== "BP"; }).map(function (d) { return [d[1], d[2].indexOf("approve") >= 0 ? "Waiting for ANM" : (d[0] === "WA" ? "Posted" : "Synced")]; }), docs: x.docs });
     });
-    if (s.houseAdded) recRaw.push({ person: "Pandey family", type: "New household · Today", mono: "HH", soft: "#DCE6FF", accent: "#13286E",
+    if (s.houseAdded) recRaw.push({ person: "Pandey family", type: "New household · Today", mono: "HH", soft: "#DCE6FF", accent: "#13286E", pay: "₹300 ANC later · ₹50 ABHA later",
       collected: ["5 members", "Sita pregnant 3 mo", "Aarav MR2 due", "2 adults 30+"], dests: [["Household line list", "Synced"], ["NCD family folder", "Synced"], ["RCH, via ANM", "Synced"], ["Shaishav child profile", "Synced"]], docs: "Household survey format, eligible couple register" });
-    PAST_RECORDS.forEach(function (r) { recRaw.push(r); });
+    var PAST_PAY = { "Kamla ji": "₹50 · Approved", "Pooja": "₹10 ABHA · Waiting for approval" };
+    PAST_RECORDS.forEach(function (r) { recRaw.push(Object.assign({ pay: PAST_PAY[r.person] || "" }, r)); });
     var waitingN = 0;
     var records = recRaw.map(function (r, j) {
       var open = s.recOpen === j;
@@ -433,9 +495,102 @@
         open: open, exp: open ? "true" : "false", toggle: function () { self.setState({ recOpen: open ? -1 : j }); },
         collected: r.collected.map(function (c) { return { t: c }; }),
         dests: r.dests.map(function (d) { return { name: d[0], st: d[1], fg: d[1].indexOf("Waiting") >= 0 ? "#6B4A00" : "#1B3FA8" }; }),
-        docs: "Documents: " + r.docs };
+        pay: r.pay, docs: "Documents: " + r.docs };
     });
     var recStats = { week: 16 + recRaw.length, forms: 9 + recRaw.length, pending: waitingN };
+
+
+    /* ---------- Earnings and incentives ---------- */
+    var earnTab = s.earnTab || "today";
+    var incOfVisit = function (vid, cap) {
+      return VISIT_INC[vid].filter(function (e) { return !e.need || !cap || e.need.every(function (id) { return cap[id]; }); })
+        .map(function (e) { var inc = incById(e.inc); return { inc: inc, st: e.st, note: e.note }; });
+    };
+    var earnItems = [];
+    s.done.forEach(function (k, j) {
+      var x = VISITS[k];
+      incOfVisit(x.id, null).forEach(function (d, n) {
+        earnItems.push({ key: "v" + k + "_" + n, who: x.person, what: d.inc.act, amt: d.inc.amt, st: d.st, note: d.note, approver: d.inc.approver, when: "today", time: "Today " + DONE_TIMES[j] });
+      });
+    });
+    if (s.houseAdded) {
+      earnItems.push({ key: "hh1", who: "Sita Pandey", what: "Ensuring antenatal care", amt: 300, st: "building", when: "today", time: "Today", note: "Pregnancy found early. ₹300 once her ANC check-ups are done." });
+      earnItems.push({ key: "hh2", who: "Pandey family", what: "ABHA IDs created (5 members)", amt: 50, st: "building", when: "today", time: "Today", note: "₹10 per ID after the family gives consent." });
+    }
+    (s.claims || []).forEach(function (c, i) {
+      var inc = incById(c);
+      earnItems.push({ key: "c" + i, who: "Your claim", what: inc.act, amt: inc.amt, st: "waiting", when: "today", time: "Today", approver: inc.approver, note: inc.cond });
+    });
+    EARN_STATIC.forEach(function (e, i) { earnItems.push(Object.assign({ key: "s" + i }, e)); });
+    var inPeriod = function (e, p) { return p === "month" || e.when === "today" || (p === "week" && e.when === "week"); };
+    var sumOf = function (p, st) { return earnItems.filter(function (e) { return inPeriod(e, p) && e.st === st; }).reduce(function (a, e) { return a + e.amt; }, 0); };
+    var ePaid = sumOf(earnTab, "paid"), eAppr = sumOf(earnTab, "approved"), eWait = sumOf(earnTab, "waiting"), eTot = ePaid + eAppr + eWait;
+    var pctOf = function (n) { return eTot ? Math.round(n / eTot * 1000) / 10 : 0; };
+    var reminded = s.reminded || {};
+    var itemView = function (e) {
+      var stl = PAY_ST[e.st];
+      return { who: e.who, what: e.what, amt: rupees(e.amt), time: e.time, note: e.note || "", stLabel: stl.label, stBg: stl.bg, stFg: stl.fg,
+        approver: e.approver ? e.approver + " to approve" : "",
+        remindLabel: reminded[e.key] ? "Reminder sent ✓" : "Remind", remindFg: reminded[e.key] ? "#4A4F6A" : "#1B3FA8", remindBorder: reminded[e.key] ? "#C9D3EE" : "#9DB5F5",
+        remind: function () { var r = Object.assign({}, reminded); r[e.key] = true; self.setState({ reminded: r }); } };
+    };
+    var waitingAll = earnItems.filter(function (e) { return e.st === "waiting"; });
+    var waitSum = waitingAll.reduce(function (a, e) { return a + e.amt; }, 0);
+    var approvedAll = earnItems.filter(function (e) { return e.st === "approved"; }).reduce(function (a, e) { return a + e.amt; }, 0);
+    var buildingAll = earnItems.filter(function (e) { return e.st === "building"; });
+
+    // "Not sure what counts?" finder
+    var findQ = s.findQ || "";
+    var claims = s.claims || [];
+    var findRes = findQ ? findIncentives(findQ).map(function (inc) {
+      var added = claims.indexOf(inc.id) >= 0;
+      return { act: inc.act, prog: inc.prog, amt: rupees(inc.amt), cond: inc.cond, approver: inc.approver + " approves",
+        addLabel: added ? "Added to my claims ✓" : "Add to my claims", addBg: added ? "#EEF2FC" : "#3B6BE0", addFg: added ? "#4A4F6A" : "#FFFFFF",
+        add: function () { if (!added) self.setState({ claims: claims.concat([inc.id]) }); } };
+    }) : [];
+    var progs = [];
+    INCENTIVES.forEach(function (inc) { if (progs.indexOf(inc.prog) < 0) progs.push(inc.prog); });
+    var catalog = progs.map(function (pg) {
+      var open = s.catOpen === pg;
+      var list = INCENTIVES.filter(function (inc) { return inc.prog === pg; });
+      return { name: pg, count: list.length + (list.length === 1 ? " activity" : " activities"), open: open, exp: open ? "true" : "false", sign: open ? "−" : "+",
+        toggle: function () { self.setState({ catOpen: open ? "" : pg }); },
+        items: list.map(function (inc) { return { act: inc.act, amt: rupees(inc.amt), cond: inc.cond }; }) };
+    });
+
+    var earn = {
+      tabs: [["today", "Today"], ["week", "This week"], ["month", "This month"]].map(function (t) {
+        var on = earnTab === t[0];
+        return { label: t[1], short: t[0] === "today" ? "Today" : (t[0] === "week" ? "Week" : "Month"), sel: on ? "true" : "false", bg: on ? "#DCE6FF" : "transparent", fg: on ? "#13286E" : "#4A4F6A",
+          homeBg: on ? "#3B6BE0" : "transparent", homeFg: on ? "#FFFFFF" : "#4A4F6A", go: function () { self.setState({ earnTab: t[0] }); } };
+      }),
+      total: rupees(eTot), label: { today: "Earned today", week: "Earned this week", month: "Earned this month" }[earnTab],
+      paid: rupees(ePaid), approved: rupees(eAppr), waiting: rupees(eWait),
+      paidW: pctOf(ePaid), apprW: pctOf(eAppr), waitW: pctOf(eWait),
+      waitCount: waitingAll.length, waitSum: rupees(waitSum),
+      waitingList: waitingAll.map(itemView),
+      building: buildingAll.map(itemView), hasBuilding: buildingAll.length > 0,
+      buildSum: rupees(buildingAll.reduce(function (a, e) { return a + e.amt; }, 0)),
+      list: earnItems.filter(function (e) { return inPeriod(e, earnTab) && e.st !== "building"; }).map(itemView),
+      listTitle: { today: "Today's work", week: "This week's work", month: "This month's work" }[earnTab],
+      next: rupees(approvedAll) + " approved · paid to your bank on " + NEXT_PAYMENT_DATE,
+      homeLine: waitingAll.length + " waiting for approval · " + rupees(waitSum),
+      findQ: findQ, hasFind: !!findQ, findRes: findRes, noFind: !!findQ && findRes.length === 0,
+      examples: FIND_EXAMPLES.map(function (q) { return { q: q, ask: function () { self.setState({ findQ: q }); } }; }),
+      find: function (q) { self.setState({ findQ: q }); },
+      catalog: catalog
+    };
+
+    // Incentives the current visit counts toward, found from what was heard.
+    var vIncs = incOfVisit(v.id, captured);
+    var vWait = vIncs.filter(function (d) { return d.st === "waiting"; }).reduce(function (a, d) { return a + d.inc.amt; }, 0);
+    var vLater = vIncs.filter(function (d) { return d.st === "building"; }).reduce(function (a, d) { return a + d.inc.amt; }, 0);
+    var visitPay = {
+      head: rupees(vWait) + " after approval" + (vLater ? " · " + rupees(vLater) + " later" : ""),
+      count: vIncs.length + (vIncs.length === 1 ? " incentive found in this visit" : " incentives found in this visit"),
+      items: vIncs.map(function (d) { var stl = PAY_ST[d.st]; return { act: d.inc.act, amt: rupees(d.inc.amt), note: d.note,
+        stLabel: d.st === "building" ? "Later" : d.inc.approver + " to approve", stBg: stl.bg, stFg: stl.fg }; })
+    };
 
     /* ---------- Bottom bar ---------- */
     var primary = null;
@@ -457,13 +612,13 @@
     else if (s.screen === "newhouse") primary = P("Create profile", function () { self._nhT = 0; self.setState({ screen: "profile", houseAdded: true, nh: NH_LINES.length }); }, false, "#1B3FA8");
     else if (s.screen === "profile") primary = P("Done · see this week", function () { self.setState({ screen: "visits", vtab: "week" }); }, false, "#1B3FA8");
 
-    var tabOf = { home: "home", visits: "visit", newhouse: "visit", profile: "visit", brief: "visit", live: "visit", review: "visit", guide: "visit", sent: "visit", ask: "ask", records: "records" };
+    var tabOf = { home: "home", visits: "visit", newhouse: "visit", profile: "visit", brief: "visit", live: "visit", review: "visit", guide: "visit", sent: "visit", ask: "ask", earnings: "earn", records: "records" };
     var activeTab = tabOf[s.screen];
-    var nav = ["home", "visit", "ask", "records"].map(function (t, k) {
+    var nav = ["home", "visit", "ask", "earn", "records"].map(function (t, k) {
       var on = t === activeTab;
-      return { label: ["Home", "Visits", "Ask", "Records"][k], bg: on ? "#DCE6FF" : "transparent", fg: on ? "#13286E" : "#4A4F6A", w: on ? "600" : "400",
-        cur: on ? "page" : "false", isHome: k === 0, isVisits: k === 1, isAsk: k === 2, isRecords: k === 3,
-        go: function () { go(["home", "visits", "ask", "records"][k]); } };
+      return { label: ["Home", "Visits", "Ask", "Earnings", "Records"][k], bg: on ? "#DCE6FF" : "transparent", fg: on ? "#13286E" : "#4A4F6A", w: on ? "600" : "400",
+        cur: on ? "page" : "false", isHome: k === 0, isVisits: k === 1, isAsk: k === 2, isEarn: k === 3, isRecords: k === 4,
+        go: function () { go(["home", "visits", "ask", "earnings", "records"][k]); } };
     });
 
     /* ---------- listening mode picker (Before the visit) ---------- */
@@ -483,7 +638,8 @@
       isHome: s.screen === "home", isBrief: s.screen === "brief", isLive: s.screen === "live",
       isReview: s.screen === "review", isGuide: s.screen === "guide", isSent: s.screen === "sent",
       isVisits: s.screen === "visits", isNewHouse: s.screen === "newhouse", isProfile: s.screen === "profile",
-      isAsk: s.screen === "ask", isRecords: s.screen === "records",
+      isAsk: s.screen === "ask", isRecords: s.screen === "records", isEarnings: s.screen === "earnings",
+      earn: earn, visitPay: visitPay, goEarnings: function () { go("earnings"); },
       goBack: function () { go("visits"); },
       goNewHouse: function () { self._nhT = 0; self.setState({ screen: "newhouse", nh: 1 }); },
       vtabs: vtabs, visitRows: visitRows,
@@ -509,7 +665,8 @@
       speaking: speaking, speakFg: unclear ? "#FFD1CE" : "#FFFFFF", speakW: unclear ? "600" : "400", rec: rec,
       allLines: allLines, noLines: allLines.length === 0 && mic, ticker: ticker, tickerY: tickerY,
       askHead: pendingN ? "Ask next · " + pendingN + " still needed" : "Ask next · all done",
-      lineCount: allLines.length + (allLines.length === 1 ? " line" : " lines") + " · scrolls",
+      lineCount: mic ? "Sunita right · family left" : allLines.length + (allLines.length === 1 ? " line" : " lines") + " · scrolls",
+      speakerHint: mic && s.mic.lines.length > 0 && s.mic.lines.length < 6, 
       sheetOpen: s.screen === "live" && !!s.sheet,
       openSheet: function () { if (mic) self.micStop(); self.setState({ sheet: true, sq: 0, sheetCustom: null }); },
       closeSheet: function () { self.setState({ sheet: false, playing: true }); if (mic) self.micStart(); },

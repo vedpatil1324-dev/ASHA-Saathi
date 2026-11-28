@@ -5,7 +5,11 @@
  * set to Hindi (India) so Hindi, Hinglish and English all come through.
  * Also reads the microphone loudness to drive the live waveform.
  *
- * window.SaathiVoice.create({ lang, onFinal, onInterim, onUnclear, onState, onLevel })
+ * It also measures each speaker's voice (pitch and brightness) while they talk,
+ * so the app can tell the ASHA's voice from the family's and draw a two-sided
+ * conversation. Browsers do not tell speakers apart on their own.
+ *
+ * window.SaathiVoice.create({ lang, onFinal(text, confidence, voice), onInterim, onUnclear, onState, onLevel })
  *   returns { start(), stop(), supported }
  */
 (function (root) {
@@ -19,6 +23,36 @@
     var wanted = false;          // the ASHA wants the mic on
     var silentTimer = null;
     var audio = null;            // { ctx, stream, analyser, raf }
+    var frames = [];             // voice measurements since the last finished sentence
+
+    // Pitch by autocorrelation: the lag where the wave best matches itself.
+    function pitchOf(buf, rate) {
+      var n = buf.length, rms = 0, i;
+      for (i = 0; i < n; i++) rms += buf[i] * buf[i];
+      rms = Math.sqrt(rms / n);
+      if (rms < 0.015) return null;                 // silence
+      var minLag = Math.floor(rate / 400), maxLag = Math.floor(rate / 70);
+      var best = 0, bestLag = -1;
+      for (var lag = minLag; lag <= maxLag; lag += 2) {
+        var sum = 0;
+        for (i = 0; i < n - lag; i += 2) sum += buf[i] * buf[i + lag];
+        if (sum > best) { best = sum; bestLag = lag; }
+      }
+      return bestLag > 0 ? { f0: rate / bestLag, rms: rms } : null;
+    }
+    // Spectral centroid: how bright the voice sounds.
+    function centroidOf(freq, rate, size) {
+      var num = 0, den = 0;
+      for (var i = 2; i < freq.length; i++) { var m = freq[i]; num += m * i * rate / size; den += m; }
+      return den ? num / den : null;
+    }
+    function median(a) { if (!a.length) return null; var b = a.slice().sort(function (x, y) { return x - y; }); return b[Math.floor(b.length / 2)]; }
+    function voiceSummary() {
+      var f = frames.filter(function (x) { return x.f0 > 70 && x.f0 < 400; });
+      frames = [];
+      if (f.length < 3) return null;
+      return { pitch: median(f.map(function (x) { return x.f0; })), bright: median(f.map(function (x) { return x.c; })), frames: f.length };
+    }
 
     function setState(s, detail) { if (o.onState) o.onState(s, detail || ""); }
 
@@ -31,9 +65,10 @@
         var ctx = new AC();
         var src = ctx.createMediaStreamSource(stream);
         var an = ctx.createAnalyser();
-        an.fftSize = 64;
+        an.fftSize = 2048;
         src.connect(an);
         var data = new Uint8Array(an.frequencyBinCount);
+        var wave = new Float32Array(an.fftSize);
         audio = { ctx: ctx, stream: stream, analyser: an, raf: 0, last: 0 };
         var loop = function (ts) {
           if (!audio) return;
@@ -41,8 +76,12 @@
           if (ts - audio.last < 110) return;   // ~9 updates a second is plenty
           audio.last = ts;
           an.getByteFrequencyData(data);
+          an.getFloatTimeDomainData(wave);
+          var p = pitchOf(wave, ctx.sampleRate);
+          if (p) frames.push({ f0: p.f0, c: centroidOf(data, ctx.sampleRate, an.fftSize) });
+          if (frames.length > 400) frames.shift();
           var bars = [];
-          for (var i = 0; i < 24; i++) bars.push(data[(i % data.length)] / 255);
+          for (var i = 0; i < 24; i++) bars.push(data[4 + i * 6] / 255);   // speech band
           if (o.onLevel) o.onLevel(bars);
         };
         audio.raf = requestAnimationFrame(loop);
@@ -77,7 +116,7 @@
           var alt = res[0];
           if (res.isFinal) {
             armSilence();
-            if (o.onFinal) o.onFinal(alt.transcript, alt.confidence);
+            if (o.onFinal) o.onFinal(alt.transcript, alt.confidence, voiceSummary());
           } else {
             interim += alt.transcript;
           }
