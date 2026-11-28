@@ -71,3 +71,9 @@ test("questions match the guideline answers", () => {
   assert.strictEqual(X.matchQuestion("is hafte kaun se visit hain"), 0);
   assert.strictEqual(X.matchQuestion("asdf qwer"), -1);
 });
+
+test("newborn: weights spoken in words", () => {
+  assert.strictEqual(get(X.extract("nb", "Do kilo chhe sau gram hai", 0.9), "weight").value, "2.6 kg");
+  assert.strictEqual(get(X.extract("nb", "2 kilo 600 gram", 0.9), "weight").value, "2.6 kg");
+  assert.strictEqual(get(X.extract("nb", "ढाई किलो", 0.9), "weight").value, "2.5 kg");
+});

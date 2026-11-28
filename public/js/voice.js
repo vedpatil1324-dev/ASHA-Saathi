@@ -47,9 +47,9 @@
       return den ? num / den : null;
     }
     function median(a) { if (!a.length) return null; var b = a.slice().sort(function (x, y) { return x - y; }); return b[Math.floor(b.length / 2)]; }
-    function voiceSummary() {
+    function voiceSummary(keep) {
       var f = frames.filter(function (x) { return x.f0 > 70 && x.f0 < 400; });
-      frames = [];
+      if (!keep) frames = [];
       if (f.length < 3) return null;
       return { pitch: median(f.map(function (x) { return x.f0; })), bright: median(f.map(function (x) { return x.c; })), frames: f.length };
     }
@@ -121,7 +121,8 @@
             interim += alt.transcript;
           }
         }
-        if (o.onInterim) o.onInterim(interim);
+        // While someone is still talking, guess who it is from the voice so far.
+        if (o.onInterim) o.onInterim(interim, interim ? voiceSummary(true) : null);
       };
       r.onerror = function (ev) {
         if (ev.error === "no-speech") { if (o.onUnclear) o.onUnclear("no-speech"); return; }

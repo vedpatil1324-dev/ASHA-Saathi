@@ -130,12 +130,22 @@ Amounts come from the NHSRC **ASHA Incentive** list (January 2025, rural rates),
 - **Not sure what counts?** On Earnings, the ASHA says or types what she did in her own words, for example "delivery ke liye hospital le gayi" or "bachche ko saare teeke lag gaye". Saathi finds the matching incentive, and she can add it to her claims.
 - **All incentives:** the full list, grouped by programme, with the amount and condition for each.
 
+## Questions and answers tick live
+
+While the visit is going on, Saathi ticks the checklist in two steps:
+
+1. **Asked:** as soon as Sunita asks about something ("bachche ka wajan kitna hai?"), that item gets a blue ring with a dot. The question gets an "Asked: Baby's weight" chip, and *Ask next* shows "Asked · waiting for the answer".
+2. **Answered:** when the family replies, the item turns solid blue with a tick, and the answer gets a chip with its value ("Baby's weight: 2.6 kg"). The answer is understood together with the question it answers, so "do kilo chhe sau gram" after a weight question becomes 2.6 kg, and "haan, thoda tel" after a cord question becomes "oil on cord". If Saathi can't understand an answer, it keeps the words and marks the item *Please check*.
+
+Topic words for every item are in `public/js/data.js` (`TOPIC_KW`).
+
 ## Two voices in live mode
 
 Browsers turn speech into text but don't say who spoke. Saathi measures each sentence's voice (median pitch and brightness) and keeps a profile for the ASHA and one for the family:
 
 - The first sentence of a visit, usually her greeting, teaches it the ASHA's voice.
 - Each new sentence goes to the closer voice. Questions ("kya", "kitna", "?") lean towards the ASHA.
+- While someone is still talking, their words already appear on their side, marked "speaking".
 - The ASHA's lines sit on the right in blue and the family's on the left in white.
 - Questions and advice from the ASHA don't fill the form. A short family answer ("haan, thoda tel") takes its meaning from the ASHA's last question.
 - If a bubble lands on the wrong side, **tap it** to switch, and Saathi relearns both voices.

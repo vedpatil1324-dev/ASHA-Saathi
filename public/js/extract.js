@@ -27,8 +27,24 @@
   var NUMWORDS = {
     "ek": 1, "एक": 1, "do": 2, "दो": 2, "teen": 3, "तीन": 3, "char": 4, "chaar": 4, "चार": 4,
     "paanch": 5, "panch": 5, "पांच": 5, "पाँच": 5, "chhe": 6, "chah": 6, "छह": 6, "छः": 6,
-    "saat": 7, "सात": 7, "aath": 8, "आठ": 8, "nau": 9, "नौ": 9, "das": 10, "दस": 10
+    "saat": 7, "सात": 7, "aath": 8, "आठ": 8, "nau": 9, "नौ": 9, "das": 10, "दस": 10,
+    "dedh": 1.5, "डेढ़": 1.5, "dhai": 2.5, "dhaai": 2.5, "ढाई": 2.5
   };
+  function oneNum(w) { if (w == null) return null; if (/^\d+(?:[.,]\d+)?$/.test(w)) return parseFloat(w.replace(",", ".")); return NUMWORDS[w] != null ? NUMWORDS[w] : null; }
+
+  // Weights said the way families say them: "2.6 kilo", "do kilo chhe sau gram", "ढाई किलो", "2 kilo 600 gram".
+  function kilos(text) {
+    var m = text.match(/(\S+)\s*(?:kilo|kg|किलो)(?:\s+(\S+)\s*(sau|सौ)?\s*(?:gram|grams|ग्राम)?)?/);
+    if (!m) return null;
+    var kg = oneNum(m[1]);
+    if (kg == null) return null;
+    var extra = oneNum(m[2]);
+    if (extra != null) {
+      if (m[3]) kg += extra / 10;             // "chhe sau" = 600 g
+      else if (extra >= 100) kg += extra / 1000; // "600 gram"
+    }
+    return Math.round(kg * 100) / 100;
+  }
 
   // First number in the text: digits (2.6, 2,6) or a Hindi number word.
   function num(text) {
@@ -74,9 +90,9 @@
       { id: "mtemp", when: function (t) { return has(t, K.fever) && has(t, K.mother); },
         value: function (t) { var n = num(t); if (neg(t) && !n) return "No fever"; return n ? "About " + n + "°F" : "Fever reported"; },
         tone: function (t) { var n = num(t); return (n && n >= 100) || (!n && !neg(t)) ? "alert" : "ok"; } },
-      { id: "weight", when: function (t) { return has(t, K.weight) && num(t) != null; },
-        value: function (t) { return num(t) + " kg"; },
-        tone: function (t) { return num(t) < 2.5 ? "alert" : "ok"; } },
+      { id: "weight", when: function (t) { return has(t, K.weight) && (kilos(t) != null || num(t) != null); },
+        value: function (t) { return (kilos(t) != null ? kilos(t) : num(t)) + " kg"; },
+        tone: function (t) { return (kilos(t) != null ? kilos(t) : num(t)) < 2.5 ? "alert" : "ok"; } },
       { id: "temp", when: function (t) { return has(t, K.fever) && !has(t, K.mother); },
         value: function (t) { var n = num(t); if (n) return n + "°F" + (n >= 99.5 ? ", high" : ", normal"); return neg(t) ? "Normal, no fever" : "Fever reported"; },
         tone: function (t) { var n = num(t); return (n && n >= 99.5) || (!n && !neg(t)) ? "alert" : "ok"; } },

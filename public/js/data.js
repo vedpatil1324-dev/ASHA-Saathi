@@ -333,3 +333,71 @@ function findIncentives(text) {
   scored.sort(function (a, b) { return b.score - a.score; });
   return scored.slice(0, 3).map(function (x) { return x.inc; });
 }
+
+/* ---------- What is being talked about? ----------
+ * Words that tell Saathi which checklist item a sentence is about, whether it is
+ * the ASHA's question or the family's answer. Hinglish and Hindi spellings.
+ * and: every listed group must also appear · not: none of these may appear.
+ */
+var MOTHER_WORDS = ["rekha", "रेखा", "aapko", "aapka", "apko", "आपको", "आपका", "maa ", "मां", "माँ", "mother", "mujhe", "मुझे"];
+var TOPIC_KW = {
+  nb: {
+    weight: { kw: ["wajan", "wazan", "vajan", "weight", "वजन", "वज़न", "kilo", "किलो", "taula", "तौल"] },
+    temp: { kw: ["taapman", "tapman", "तापमान", "temperature", "bukhar", "bukhaar", "बुखार", "thanda", "ठंडा", "garam", "गरम"], not: MOTHER_WORDS },
+    feed: { kw: ["doodh", "दूध", "feed", "pila", "पिला", "peeta", "पीता", "stanpan", "स्तनपान"] },
+    latch: { kw: ["pakad", "पकड़", "latch", "chus", "चूस", "chhati", "छाती"] },
+    cord: { kw: ["naal", "नाल", "nabhi", "नाभि", "cord"] },
+    eyes: { kw: ["aankh", "ankh", "आंख", "आँख", "eye", "kichad", "कीचड़"] },
+    skin: { kw: ["peela", "peele", "पीला", "पीले", "yellow", "hatheli", "हथेली", "talwe", "तलवे", "jaundice"] },
+    mtemp: { kw: ["taapman", "tapman", "तापमान", "temperature", "bukhar", "bukhaar", "बुखार"], and: [MOTHER_WORDS] },
+    bleed: { kw: ["khoon", "खून", "bleeding", "srav", "स्राव"] }
+  },
+  pg: {
+    ifa: { kw: ["ifa", "iron", "आयरन", "laal goli", "लाल गोली", "khoon ki goli"] },
+    calcium: { kw: ["calcium", "कैल्शियम", "safed goli", "सफेद गोली"] },
+    td: { kw: [" td", "teeka", "teeke", "टीका", "टीके", "tika", "injection"] },
+    swelling: { kw: ["sujan", "soojan", "सूजन", "swelling"] },
+    headache: { kw: ["sar dard", "sir dard", "सर दर्द", "सिर दर्द", "headache"] },
+    vision: { kw: ["dhundh", "धुंध", "धुँध", "blur", "dikhai", "दिखाई"] },
+    bleed: { kw: ["khoon", "खून", "bukhar", "bukhaar", "बुखार", "bleeding"], not: ["khoon ki goli"] },
+    place: { kw: ["delivery", "डिलीवरी", "prasav", "प्रसव", "janam", "ghar par", "घर पर", "kahan karayengi"] },
+    transport: { kw: ["gaadi", "gadi", "गाड़ी", "गाडी", "ambulance", "एम्बुलेंस", "102", "108", "transport", "kaise jayengi"] },
+    companion: { kw: ["saath", "साथ", "kaun jayega", "कौन जाएगा", "saas", "सास"] }
+  },
+  ncd: {
+    age: { kw: ["umar", "umr", "उम्र", "age", "saal", "साल"], not: ["do hafte", "हफ्ते"] },
+    tobacco: { kw: ["beedi", "bidi", "बीड़ी", "बीडी", "cigarette", "सिगरेट", "tambaku", "तंबाकू", "gutkha", "गुटखा"] },
+    alcohol: { kw: ["sharab", "शराब", "daru", "दारू", "alcohol"] },
+    waist: { kw: ["kamar", "कमर", "waist"] },
+    activity: { kw: ["khet", "खेत", "exercise", "kasrat", "kaam karte", "chalte", "walk", "mehnat"] },
+    family: { kw: ["pitaji", "पिताजी", "parivar", "परिवार", "sugar", "शुगर", "diabetes", " bp", "बीपी", "dil ki"] },
+    cough: { kw: ["khansi", "khaansi", "खांसी", "खाँसी", "cough"], not: ["ghar mein kisi"] },
+    sweats: { kw: ["pasina", "paseena", "पसीना", "sweat"] },
+    blood: { kw: ["balgam", "बलगम", "sputum", "thook", "थूक"] },
+    wtloss: { kw: ["wajan kam", "वजन कम", "weight loss", "dubla", "दुबला"] }
+  },
+  tb: {
+    today: { kw: ["aaj", "आज", "subah", "सुबह"], and: [["dawai", "दवाई", "dava", "दवा", "goli", "गोली", "dose", "le li", "ले ली"]] },
+    week: { kw: ["hafte", "हफ्ते", "week", "dibba", "डिब्बा", "box", "mein se", "में से"] },
+    missed: { kw: ["chhoot", "छूट", "bhool", "भूल", "miss", "kyun nahi", "kaam par"] },
+    side: { kw: ["jhunjhun", "झुनझुन", "jalan", "जलन", "ulti", "उल्टी", "chakkar", "चक्कर", "side effect", "takleef", "तकलीफ"] },
+    appetite: { kw: ["khana", "खाना", "bhookh", "भूख", "appetite"] },
+    payment: { kw: ["paisa", "पैसा", "paise", "पैसे", "payment", "nikshay", "निक्षय", "500"] },
+    contacts: { kw: ["kisi aur", "किसी और", "ghar mein kisi", "family mein"] }
+  }
+};
+function itemTopics(visitId, text) {
+  var t = " " + String(text || "").toLowerCase().replace(/[।,!?;:"“”]/g, " ").replace(/\s+/g, " ") + " ";
+  var map = TOPIC_KW[visitId] || {};
+  var hits = [];
+  Object.keys(map).forEach(function (id) {
+    var r = map[id], pos = -1;
+    r.kw.forEach(function (k) { var i = t.indexOf(k); if (i >= 0 && (pos < 0 || i < pos)) pos = i; });
+    if (pos < 0) return;
+    if (r.not && r.not.some(function (k) { return t.indexOf(k) >= 0; })) return;
+    if (r.and && !r.and.every(function (group) { return group.some(function (k) { return t.indexOf(k) >= 0; }); })) return;
+    hits.push({ id: id, pos: pos });
+  });
+  hits.sort(function (a, b) { return a.pos - b.pos; });
+  return hits.map(function (h) { return h.id; });
+}

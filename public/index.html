@@ -386,6 +386,7 @@
                   <div class="row st" style="height:40px;gap:10px;opacity:{{ tk.op }};transition:opacity .4s ease">
                     <span class="row dot" style="width:22px;height:22px;border-radius:11px;background:{{ tk.dotBg }};box-shadow:inset 0 0 0 1.5px {{ tk.dotBorder }};justify-content:center;flex-shrink:0">
                       <sc-if value="{{ tk.done }}"><svg class="pop" width="13" height="13" viewBox="0 0 13 13" fill="none" aria-hidden="true"><path d="M10.0833 3.02499L4.53743 8.57083L2.0166 6.04999" stroke-width="2.01667" stroke-linecap="round" stroke-linejoin="round" stroke="white"></path></svg></sc-if>
+                      <sc-if value="{{ tk.asked }}"><span class="blink" style="width:8px;height:8px;border-radius:4px;background:#3B6BE0"></span></sc-if>
                     </span>
                     <p class="t13 f1" style="font-weight:{{ tk.w }};color:{{ tk.fg }}">{{ tk.t }}</p>
                   </div>
@@ -403,6 +404,7 @@
                 <div class="row" style="width:146px;gap:6px">
                   <span class="row dot" style="width:16px;height:16px;border-radius:8px;background:{{ c.bg }};box-shadow:inset 0 0 0 1.5px {{ c.border }};justify-content:center;flex-shrink:0">
                     <sc-if value="{{ c.on }}"><svg class="pop" width="9" height="9" viewBox="0 0 9 9" fill="none" aria-hidden="true"><path d="M7.33346 2.20001L3.30013 6.23335L1.4668 4.40001" stroke-width="1.46667" stroke-linecap="round" stroke-linejoin="round" stroke="white"></path></svg></sc-if>
+                    <sc-if value="{{ c.asked }}"><span class="blink" style="width:6px;height:6px;border-radius:3px;background:#3B6BE0"></span></sc-if>
                   </span>
                   <p class="t11 w4 nw">{{ c.k }}</p>
                 </div>

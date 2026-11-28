@@ -29,7 +29,7 @@
   }
 
   function freshMic() {
-    return { lines: [], cap: {}, seq: [], interim: "", status: "idle", err: "", unclear: false, t0: 0, voices: { asha: null, fam: null } };
+    return { lines: [], cap: {}, seq: [], asked: {}, interim: "", interimMe: false, status: "idle", err: "", unclear: false, t0: 0, voices: { asha: null, fam: null } };
   }
 
   /* ---------------- who is speaking? ----------------
@@ -126,7 +126,7 @@
       this.voice = V.create({
         lang: "hi-IN",
         onState: function (st, detail) { self.setState(function (s) { return { mic: Object.assign({}, s.mic, { status: st, err: detail }) }; }); },
-        onInterim: function (t) { self.setState(function (s) { return { mic: Object.assign({}, s.mic, { interim: t, unclear: t ? false : s.mic.unclear }) }; }); },
+        onInterim: function (t, voice) { self.setState(function (s) { return { mic: Object.assign({}, s.mic, { interim: t, interimMe: t ? whoSpoke(s.mic.voices, voice, t) : false, unclear: t ? false : s.mic.unclear }) }; }); },
         onUnclear: function () { self.heardUnclear(); },
         onFinal: function (text, conf, voice) { self.heardLine(text, conf, voice); },
         onLevel: function (bars) { self.state.level = bars; }
@@ -156,20 +156,32 @@
     var res = X.extract(v.id, text, conf);
     if (res.unclear) { this.heardUnclear(); return; }
     var me = whoSpoke(this.state.mic.voices, voice, text);
-    var found;
+    var found, topics = itemTopics(v.id, text), asked = [];
     if (me) {
-      // The ASHA's questions and advice are not answers. Only a measurement she
-      // reads out ("wajan 2.6 kilo hai") fills the form.
+      // The ASHA's question ticks the item as "asked". Only a measurement she
+      // reads out herself ("wajan 2.6 kilo hai") fills the form.
+      asked = topics;
       found = !isQuestion(text) && /\d/.test(text) ? res.found : [];
-      this._lastAsk = text;
+      this._lastAsk = { text: text, topics: topics };
     } else {
       found = res.found;
-      // Short answers ("haan, thoda tel") get their meaning from the ASHA's question.
-      if (!found.length && this._lastAsk) {
-        found = X.extract(v.id, this._lastAsk + " " + text, conf).found.map(function (f) { return Object.assign({}, f, { quote: text }); });
+      var la = this._lastAsk;
+      if (la && la.topics.length) {
+        // The answer is read together with the question it answers:
+        // "pichhli baar bukhaar tha?" + "ab 99 ke aas paas" → Rekha's temperature.
+        var inCtx = X.extract(v.id, la.text + " " + text, conf).found.filter(function (f) { return la.topics.indexOf(f.id) >= 0; })
+          .map(function (f) { return Object.assign({}, f, { quote: text }); });
+        var ctxIds = inCtx.map(function (f) { return f.id; });
+        found = inCtx.concat(found.filter(function (f) { return ctxIds.indexOf(f.id) < 0 && !(f.id === "temp" && ctxIds.indexOf("mtemp") >= 0); }));
+        // Still nothing understood? Keep the answer for the asked item and ask the ASHA to check it.
+        var cap = this.state.mic.cap;
+        if (!found.length && text.trim().length > 2) {
+          var open = la.topics.filter(function (id) { return !cap[id]; });
+          if (open.length) found = [{ id: open[0], value: text.trim().slice(0, 48), quote: text, check: true, tone: "ok" }];
+        }
       }
     }
-    this.mergeFound(text, found, false, { me: me, voice: voice });
+    this.mergeFound(text, found, false, { me: me, voice: voice, asked: asked });
     if (me) return;
     // Optional AI pass, only when the server has a key.
     if (this.state.ai.available) {
@@ -188,6 +200,8 @@
       if (sp && sp.voice) voices = sp.me ? { asha: blend(voices.asha, sp.voice), fam: voices.fam } : { asha: voices.asha, fam: blend(voices.fam, sp.voice) };
       var cap = Object.assign({}, s.mic.cap);
       var seq = s.mic.seq.slice();
+      var askedMap = Object.assign({}, s.mic.asked);
+      (sp && sp.asked || []).forEach(function (id) { if (!askedMap[id]) askedMap[id] = Date.now(); });
       var lines = s.mic.lines.slice();
       var caps = [];
       found.forEach(function (f) {
@@ -202,9 +216,9 @@
           if (lines[i].text === text) { lines[i] = Object.assign({}, lines[i], { caps: uniq(lines[i].caps.concat(caps)) }); break; }
         }
       } else {
-        lines.push({ who: sp && sp.me ? "Sunita" : "Family", me: !!(sp && sp.me), text: text, caps: caps, voice: sp && sp.voice });
+        lines.push({ who: sp && sp.me ? "Sunita" : "Family", me: !!(sp && sp.me), text: text, caps: caps, asks: (sp && sp.asked) || [], voice: sp && sp.voice });
       }
-      return { mic: Object.assign({}, s.mic, { lines: lines, cap: cap, seq: seq, interim: "", unclear: false, voices: voices }) };
+      return { mic: Object.assign({}, s.mic, { lines: lines, cap: cap, seq: seq, asked: askedMap, interim: "", interimMe: false, unclear: false, voices: voices }) };
     });
   };
 
@@ -365,6 +379,9 @@
         bdr: l.noisy ? "inset 0 0 0 1.5px #F0A5AE" : "none", op: op, caps: caps, hasCaps: caps.length > 0, flip: noop, tip: "" };
     };
     var noisyChip = [{ t: "Didn't catch that · asking again", bg: "#FFE3E0", fg: "#8C2F39" }];
+    var askedOrder = [], askedSet = {};
+    var markAsked = function (ids) { ids.forEach(function (id) { if (order.indexOf(id) >= 0 && !askedSet[id]) { askedSet[id] = true; askedOrder.push(id); } }); };
+    var askChips = function (ids) { return ids.filter(function (id) { return v.items[id]; }).map(function (id) { return { t: "Asked: " + (v.items[id].c || v.items[id].k), bg: "#EEF2FC", fg: "#1B3FA8" }; }); };
 
     if (!mic) {
       var sc = this.script(s.vi);
@@ -372,35 +389,53 @@
       li = Math.min(s.li, total);
       sc.slice(0, li).forEach(function (l) { l.caps.forEach(function (c) { captured[c] = true; if (seq.indexOf(c) < 0 && order.indexOf(c) >= 0) seq.push(c); }); });
       finished = li >= total;
-      allLines = sc.slice(0, li).map(function (l) { return lineView(l, l.text, l.noisy ? noisyChip : l.caps.map(function (c) { return chipOfDemo(c, l); }), "1"); });
-      if (!finished && s.w > 0) { var cl = sc[li]; allLines.push(lineView(cl, cl.text.split(" ").slice(0, s.w).join(" ") + " …", [], "0.8")); }
+      allLines = sc.slice(0, li).map(function (l) {
+        var asks = l.me ? itemTopics(v.id, l.text) : [];
+        markAsked(asks);
+        return lineView(l, l.text, l.noisy ? noisyChip : l.caps.map(function (c) { return chipOfDemo(c, l); }).concat(askChips(asks.filter(function (id) { return l.caps.indexOf(id) < 0; }))), "1");
+      });
+      if (!finished && s.w > 0) {
+        var cl = sc[li]; var partial = cl.text.split(" ").slice(0, s.w).join(" ");
+        var pAsks = cl.me ? itemTopics(v.id, partial) : [];
+        markAsked(pAsks);
+        allLines.push(lineView(cl, partial + " …", askChips(pAsks), "0.8"));
+      }
     } else {
       Object.keys(s.mic.cap).forEach(function (id) { if (v.items[id]) { captured[id] = true; capValues[id] = s.mic.cap[id]; } });
       seq = s.mic.seq.filter(function (id) { return order.indexOf(id) >= 0; });
       allLines = s.mic.lines.map(function (l, i) {
         var caps = l.noisy ? noisyChip : l.caps.filter(function (id) { return v.items[id]; }).map(function (id) { var c = s.mic.cap[id]; var t = TONE[(c && c.tone) || "ok"]; return { t: (v.items[id].c || v.items[id].k) + ": " + (c ? c.v : ""), bg: t.bg, fg: t.fg }; });
+        if (l.me) { markAsked(l.asks || []); caps = caps.concat(askChips((l.asks || []).filter(function (id) { return l.caps.indexOf(id) < 0; }))); }
         var lv = lineView(l, l.text, caps, "1");
         lv.flip = function () { self.flipSpeaker(i); };
         lv.tip = l.noisy ? "" : "Tap to switch speaker";
         return lv;
       });
-      if (s.mic.interim) allLines.push(lineView({ who: "Hearing…" }, s.mic.interim + " …", [], "0.8"));
+      if (s.mic.interim) {
+        // Shown on the speaker's side straight away, before the sentence ends.
+        var iMe = !!s.mic.interimMe; var iAsks = iMe ? itemTopics(v.id, s.mic.interim) : [];
+        markAsked(iAsks);
+        allLines.push(lineView({ who: (iMe ? "Sunita" : "Family") + " · speaking", me: iMe }, s.mic.interim + " …", askChips(iAsks), "0.8"));
+      }
     }
     var capCount = order.filter(function (id) { return captured[id]; }).length;
     var allCaptured = capCount === order.length;
     var paused = mic ? s.mic.status !== "listening" : (!!s.sheet || !s.playing);
 
-    var tickIds = seq.concat(order.filter(function (id) { return seq.indexOf(id) < 0; }));
+    var waitingAns = askedOrder.filter(function (id) { return !captured[id]; });
+    var tickIds = seq.concat(waitingAns, order.filter(function (id) { return seq.indexOf(id) < 0 && waitingAns.indexOf(id) < 0; }));
     var ticker = tickIds.map(function (id, k) {
-      var it = v.items[id]; var done = k < seq.length; var now = k === seq.length;
+      var it = v.items[id]; var done = k < seq.length; var now = k === seq.length; var askedNow = !done && askedSet[id];
       var val = mic ? (s.mic.cap[id] ? s.mic.cap[id].v : "") : (it.s === "missing" ? it.done : it.v);
-      return { t: done ? it.k + " · " + val : it.ask, done: done, op: done ? "0.55" : (now ? "1" : "0.6"), w: now ? "600" : "400", fg: now ? "#1B1F3B" : "#4A4F6A",
-        dotBg: done ? "#3B6BE0" : "#FFFFFF", dotBorder: done || now ? "#3B6BE0" : "#C9D3EE" };
+      return { t: done ? it.k + " · " + val : (askedNow ? "Asked · waiting for the answer: " + (it.c || it.k) : it.ask), done: done, asked: !!askedNow,
+        op: done ? "0.55" : (now ? "1" : "0.6"), w: now ? "600" : "400", fg: now ? "#1B1F3B" : "#4A4F6A",
+        dotBg: done ? "#3B6BE0" : "#FFFFFF", dotBorder: done || now || askedNow ? "#3B6BE0" : "#C9D3EE" };
     });
     if (seq.length === order.length) ticker.push({ t: "All information collected. You can finish.", done: true, op: "0.55", w: "400", fg: "#4A4F6A", dotBg: "#3B6BE0", dotBorder: "#3B6BE0" });
     var tickerY = -Math.max(0, Math.min(seq.length, ticker.length - 1) - 1) * 46;
     var pendingN = order.length - seq.length;
-    var checklist = order.map(function (id) { var on = !!captured[id]; return { k: v.items[id].c || v.items[id].k, on: on, bg: on ? "#3B6BE0" : "#FFFFFF", border: on ? "#3B6BE0" : "#9DB5F5" }; });
+    var checklist = order.map(function (id) { var on = !!captured[id]; var ak = !on && !!askedSet[id]; return { k: v.items[id].c || v.items[id].k, on: on, asked: ak, bg: on ? "#3B6BE0" : "#FFFFFF", border: on || ak ? "#3B6BE0" : "#9DB5F5" }; });
+    var askedOpen = waitingAns.length;
 
     var speaking, rec, unclear = false, wave, secsAll;
     if (!mic) {
@@ -434,6 +469,7 @@
         if (mic) {
           var c = capValues[id];
           if (c) { stKey = c.check ? "check" : "heard"; value = c.v; q = c.q; }
+          else if (s.mic.asked[id]) { stKey = "check"; value = "Asked, no clear answer"; q = ""; }
           else { stKey = "missing"; value = "Not asked"; q = ""; }
         } else {
           var follow = it.s === "missing" && captured[id];
@@ -661,7 +697,7 @@
       timer: timer, wave: wave,
       capLabel: capCount + " of " + order.length + " collected",
       capW: Math.round(capCount / order.length * 354 * 10) / 10,
-      checklist: checklist, checkHead: allCaptured ? { label: "All collected", fg: "#1B3FA8" } : { label: capCount + " of " + order.length, fg: "#4A4F6A" },
+      checklist: checklist, checkHead: allCaptured ? { label: "All collected", fg: "#1B3FA8" } : { label: capCount + " of " + order.length + (askedOpen ? " · " + askedOpen + " asked" : ""), fg: "#4A4F6A" },
       speaking: speaking, speakFg: unclear ? "#FFD1CE" : "#FFFFFF", speakW: unclear ? "600" : "400", rec: rec,
       allLines: allLines, noLines: allLines.length === 0 && mic, ticker: ticker, tickerY: tickerY,
       askHead: pendingN ? "Ask next · " + pendingN + " still needed" : "Ask next · all done",
