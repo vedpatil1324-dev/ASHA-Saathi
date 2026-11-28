@@ -304,18 +304,18 @@
       left: wk ? (10 - doneN) + " homes left this week" : (leftN ? leftN + (leftN === 1 ? " home" : " homes") + " left today" : "Round complete"),
       fill: wk ? Math.round(pct * 0.96) : Math.min(96, Math.round((doneN + 0.3) / 6 * 96)), knobX: wk ? 57 : 1
     };
-    var pend = pendingIdx.map(function (k) { return { k: k, id: VISITS[k].id, pt: MAP.pts[VISITS[k].id] }; });
+    var pend = pendingIdx.map(function (k) { return { k: k, id: VISITS[k].id, node: MAP.stop[VISITS[k].id], pt: mapPt(MAP.stop[VISITS[k].id]) }; });
     var best = null, bestD = 1e9;
-    permute(pend).forEach(function (pp) { var d = 0, cur = MAP.start; pp.forEach(function (q) { d += mapDist(cur, q.pt); cur = q.pt; }); if (d < bestD) { bestD = d; best = pp; } });
+    permute(pend).forEach(function (pp) { var d = 0, cur = MAP.you; pp.forEach(function (q) { d += mapRoute(cur, q.node).len; cur = q.node; }); if (d < bestD) { bestD = d; best = pp; } });
     best = best || [];
-    var routeD = "M " + MAP.start[0] + " " + MAP.start[1]; var curP = MAP.start;
-    best.forEach(function (q) { routeD += mapLeg(curP, q.pt); curP = q.pt; });
-    var doneD = "M 40 150 L 40 105 L 110 105 L 160 105 L 160 150";
-    var donePts = MAP.doneStatic.map(function (p) { return { x: p[0], y: p[1] }; });
-    s.done.forEach(function (k) { var id = VISITS[k].id; var p = MAP.pts[id]; donePts.push({ x: p[0], y: p[1] }); doneD += MAP.donePath[id]; });
-    var km = bestD * 0.006;
+    var youP = mapPt(MAP.you);
+    var routeD = mapPathD([MAP.you].concat(best.map(function (q) { return q.node; }))).d;
+    var doneNodes = MAP.doneStatic.concat(s.done.map(function (k) { return MAP.stop[VISITS[k].id]; }));
+    var doneD = mapPathD(doneNodes.concat([MAP.you])).d;
+    var donePts = doneNodes.map(function (k) { var p = mapPt(k); return { x: p[0], y: p[1] }; });
+    var km = bestD * 0.011;
     var map = {
-      routeD: best.length ? routeD : "M 40 150",
+      routeD: best.length ? routeD : "M " + youP[0] + " " + youP[1], you: { x: youP[0], y: youP[1], lx: youP[0] - 14, ly: youP[1] + 12 },
       doneD: doneD, done: donePts,
       summary: best.length ? km.toFixed(1) + " km · " + Math.max(5, Math.round(km / 4.5 * 60)) + " min" : "Round complete",
       sub: best.length ? "Shortest walking order, updates as you finish" : "Every home visited today",
