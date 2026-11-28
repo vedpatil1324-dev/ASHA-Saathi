@@ -8,7 +8,7 @@ Built for **Build for Bharat · Wispr Flow × Scaler**, theme *Healthcare*.
 
 ## Run it (one command)
 
-You need [Docker Desktop](https://www.docker.com/products/docker-desktop/).
+For the judges, or anyone who already has Docker:
 
 ```bash
 git clone https://github.com/vedpatil1324-dev/ASHA-Saathi.git
@@ -16,12 +16,73 @@ cd ASHA-Saathi
 docker compose up --build
 ```
 
-Open **http://localhost:3000** in **Chrome** (or Edge).
+Open **http://localhost:3000** in **Chrome** (or Edge). **No API keys are needed:** the app starts and every screen works without any keys.
 
-- **No keys are needed.** The app starts and every screen works without any API key.
-- To stop it, press `Ctrl + C`.
+## Step-by-step setup (Mac, first time)
 
-**Without Docker:** install Node.js 18 or newer, then run `npm start` and open http://localhost:3000.
+### 1. Install the tools (once)
+
+- **Docker Desktop:** download it from [docker.com](https://www.docker.com/products/docker-desktop/), install it, and open it. Wait until the whale icon in the top menu bar stops moving, which means Docker is running.
+- **Git:** open **Terminal** (press `Cmd + Space` and type "Terminal") and run `git --version`. If a window asks to install the "command line developer tools", click **Install** and wait about 10 minutes.
+
+### 2. Download the project (first time only)
+
+Paste these into Terminal one line at a time, pressing Enter after each:
+
+```bash
+cd ~
+git clone https://github.com/vedpatil1324-dev/ASHA-Saathi.git
+cd ASHA-Saathi
+```
+
+### 3. Start the app
+
+```bash
+docker compose up --build
+```
+
+The first start takes 1–2 minutes. When Terminal shows **"ASHA Saathi is running on http://localhost:3000"**, open **http://localhost:3000** in Chrome.
+
+To **stop** the app, click Terminal and press `Ctrl + C`.
+
+### 4. Get the latest version (every time the code is updated)
+
+Stop the app with `Ctrl + C`, then:
+
+```bash
+cd ~/ASHA-Saathi
+git pull
+docker compose up --build
+```
+
+In Chrome, press `Cmd + Shift + R` so the page loads the new version.
+
+### Other ways to run it
+
+- **Without Docker:** install Node.js 18 or newer from [nodejs.org](https://nodejs.org) (the LTS version), then run:
+  ```bash
+  cd ~/ASHA-Saathi
+  npm start
+  ```
+  Open http://localhost:3000.
+- **Without git:** download the [zip of the code](https://github.com/vedpatil1324-dev/ASHA-Saathi/archive/refs/heads/main.zip) and double-click it to unzip. Then run:
+  ```bash
+  cd ~/Downloads/ASHA-Saathi-main
+  docker compose up --build
+  ```
+
+### If something goes wrong
+
+| What you see | What to do |
+|---|---|
+| `xcode-select: note: No developer tools were found` | Git is not installed yet. Click **Install** in the window that pops up, then run the step again. |
+| `cd: no such file or directory: ASHA-Saathi` | The download step didn't work. Run `cd ~` and then the `git clone …` line again. |
+| `fatal: destination path 'ASHA-Saathi' already exists` | You already have it. Run `cd ~/ASHA-Saathi` and `git pull` instead. |
+| `Cannot connect to the Docker daemon` | Open **Docker Desktop** and wait until it's running, then try again. |
+| `port is already allocated` / `address already in use` | The app is already running in another Terminal window. Close that one with `Ctrl + C`, or just open http://localhost:3000. |
+| Page looks old after an update | Press `Cmd + Shift + R` in Chrome. |
+| Microphone doesn't work | Use **Chrome**, open the page as `http://localhost:3000` (not an IP address), and click **Allow** when it asks for the microphone. |
+
 
 ---
 
