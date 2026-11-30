@@ -77,3 +77,15 @@ test("newborn: weights spoken in words", () => {
   assert.strictEqual(get(X.extract("nb", "2 kilo 600 gram", 0.9), "weight").value, "2.6 kg");
   assert.strictEqual(get(X.extract("nb", "ढाई किलो", 0.9), "weight").value, "2.5 kg");
 });
+
+test("household: builds the Pandey family from Hinglish", () => {
+  const H = require("../public/js/household.js");
+  const r = H.parse(["Naya ghar. Ward 4, mandir ke peeche, Ramdas Pandey ka parivaar.", "Ramdas ji 58 saal, patni Kamala 54. Beta Raju 28, bahu Sita 24, teen mahine ka garbh.", "Pota Aarav 2 saal ka. Khasra ka doosra teeka baaki hai."]);
+  assert.equal(r.head, "Ramdas Pandey");
+  assert.equal(r.address, "Ward 4, behind the temple");
+  assert.equal(r.members.length, 5);
+  const sita = r.members.find((m) => m.name === "Sita");
+  assert.equal(sita.preg, 3);
+  assert.equal(r.members.find((m) => m.name === "Aarav").tags[0].t, "MR dose 2 due");
+  assert.match(r.ask, /Sita's last period/);
+});

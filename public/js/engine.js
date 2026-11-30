@@ -5,7 +5,7 @@
  *   {{ path.to.value }}                text or attribute value
  *   <sc-if value="{{ flag }}"> … </sc-if>
  *   <sc-for list="{{ items }}" as="it"> … </sc-for>
- *   onClick="{{ fn }}"  onEnter="{{ fn }}"   event handlers (onEnter gets the input's text)
+ *   onClick="{{ fn }}"  onEnter="{{ fn }}"  onInput="{{ fn }}"   event handlers (onEnter/onInput get the input's text)
  *
  * Every render builds a fresh tree and then "morphs" the live DOM to match it,
  * so scroll positions, focused inputs and running CSS animations survive
@@ -60,7 +60,7 @@
     for (var i = 0; i < node.attributes.length; i++) {
       var at = node.attributes[i];
       var low = at.name.toLowerCase();
-      if (low === "onclick" || low === "onenter") {
+      if (low === "onclick" || low === "onenter" || low === "oninput") {
         var hm = ONE.exec(at.value);
         el["__" + low] = hm ? lookup(scopes, hm[1]) : null;
         continue;
@@ -88,6 +88,7 @@
     }
     a.__onclick = b.__onclick;
     a.__onenter = b.__onenter;
+    a.__oninput = b.__oninput;
   }
 
   function morphChildren(a, b) {
@@ -145,6 +146,10 @@
         var text = (t.value || "").trim();
         if (text) { t.value = ""; t.__onenter(text); }
       }
+    });
+    rootEl.addEventListener("input", function (ev) {
+      var t = ev.target;
+      if (typeof t.__oninput === "function") t.__oninput(t.value || "");
     });
     render();
     return { render: render };

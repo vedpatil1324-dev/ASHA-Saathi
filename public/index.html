@@ -5,1045 +5,647 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#3B6BE0">
 <title>ASHA Saathi · voice assistant for ASHA workers</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&amp;family=DM+Sans:opsz,wght@9..40,700&amp;family=Manrope:wght@700&amp;display=swap" rel="stylesheet">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/InstrumentSans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
+<!-- Icons used across screens -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-person" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="4" stroke="#1B3FA8" stroke-width="2"></circle><path d="M4.5 20c.9-3.6 3.9-5.5 7.5-5.5s6.6 1.9 7.5 5.5" stroke="#1B3FA8" stroke-width="2" stroke-linecap="round"></path></symbol>
+  <symbol id="i-person-w" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="4" stroke="#FFFFFF" stroke-width="2"></circle><path d="M4.5 20c.9-3.6 3.9-5.5 7.5-5.5s6.6 1.9 7.5 5.5" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"></path></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24" fill="none"><path d="M9 5l7 7-7 7" stroke="#3B6BE0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></symbol>
+  <symbol id="i-chev-n" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="#13286E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></symbol>
+  <symbol id="i-chev-w" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24" fill="none"><path d="M15 5l-7 7 7 7" stroke="#1B1F3B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></symbol>
+  <symbol id="i-back-w" viewBox="0 0 24 24" fill="none"><path d="M15 5l-7 7 7 7" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24" fill="none"><path d="M12 4v16M4 12h16" stroke="#1B3FA8" stroke-width="2" stroke-linecap="round"></path></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24" fill="none"><circle cx="10.5" cy="10.5" r="7" stroke="#13286E" stroke-width="2.2"></circle><path d="M16 16l5 5" stroke="#13286E" stroke-width="2.2" stroke-linecap="round"></path></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24" fill="none"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15L6 16Z" stroke="#FFFFFF" stroke-width="1.8" stroke-linejoin="round"></path><path d="M10 20.5a2 2 0 0 0 4 0" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"></path></symbol>
+  <symbol id="i-house" viewBox="0 0 24 24" fill="none"><path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-8.5Z" stroke="#FFFFFF" stroke-width="1.8" stroke-linejoin="round"></path><path d="M12 10v6M9 13h6" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"></path></symbol>
+  <symbol id="i-nav" viewBox="0 0 24 24" fill="none"><path d="M20.5 3.5 3.5 10.6l7 2.9 2.9 7 7.1-17Z" stroke="#1B3FA8" stroke-width="2" stroke-linejoin="round"></path></symbol>
+  <symbol id="i-check-w" viewBox="0 0 24 24" fill="none"><path d="M6.5 12.5l3.5 3.5 7.5-8" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none"><path d="M5.5 12.5l4 4 9-9.5" stroke="#3B6BE0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></symbol>
+  <symbol id="i-check-n" viewBox="0 0 24 24" fill="none"><path d="M5.5 12.5l4 4 9-9.5" stroke="#1B3FA8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24" fill="none"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="#1B3FA8" stroke-width="2" stroke-linecap="round"></path></symbol>
+  <symbol id="i-pencil" viewBox="0 0 24 24" fill="none"><path d="M15.2 4.8a2 2 0 0 1 2.8 0l1.2 1.2a2 2 0 0 1 0 2.8L8.6 19.4 4 20l.6-4.6L15.2 4.8Z" stroke="#3B6BE0" stroke-width="1.6" stroke-linejoin="round"></path><path d="M13.5 6.5l4 4" stroke="#3B6BE0" stroke-width="1.6"></path></symbol>
+  <symbol id="i-warn" viewBox="0 0 24 24" fill="none"><path d="M12 5v9" stroke="#E8710A" stroke-width="2.4" stroke-linecap="round"></path><circle cx="12" cy="18.5" r="1.5" fill="#E8710A"></circle></symbol>
+  <symbol id="i-mic-w" viewBox="0 0 22 22" fill="none"><path d="M11 1.83C12.52 1.83 13.75 3.06 13.75 4.58v5.5c0 1.52-1.23 2.75-2.75 2.75S8.25 11.6 8.25 10.08v-5.5C8.25 3.06 9.48 1.83 11 1.83Z" stroke-width="1.83" stroke="white"></path><path d="M4.58 9.17a6.42 6.42 0 0 0 12.84 0" stroke-width="1.83" stroke-linecap="round" stroke="white"></path><path d="M11 15.58v4.59" stroke-width="1.83" stroke-linecap="round" stroke="white"></path></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24" fill="none"><path d="M8.5 6v12M15.5 6v12" stroke="#1B3FA8" stroke-width="3" stroke-linecap="round"></path></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24" fill="none"><path d="M8 5.5v13l10.5-6.5L8 5.5Z" fill="#1B3FA8"></path></symbol>
+  <symbol id="i-spk" viewBox="0 0 24 24" fill="none"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4v-5Z" fill="currentColor"></path><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24" fill="none"><rect x="4" y="5.5" width="16" height="14" rx="2.5" stroke="#1B3FA8" stroke-width="1.8"></rect><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4" stroke="#1B3FA8" stroke-width="1.8" stroke-linecap="round"></path></symbol>
+  <symbol id="i-award" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="9.5" r="5.5" stroke="#6B4A00" stroke-width="1.8"></circle><circle cx="12" cy="9.5" r="2" fill="#6B4A00"></circle><path d="M8.8 14l-1.3 6.5L12 18.5l4.5 2-1.3-6.5" stroke="#6B4A00" stroke-width="1.8" stroke-linejoin="round"></path></symbol>
+  <symbol id="i-dots" viewBox="0 0 24 24" fill="none"><circle cx="5.5" cy="12" r="1.8" fill="#3B6BE0"></circle><circle cx="12" cy="12" r="1.8" fill="#3B6BE0"></circle><circle cx="18.5" cy="12" r="1.8" fill="#3B6BE0"></circle></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24" fill="none"><path d="M6 15l6-6 6 6" stroke="#1B1F3B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="#1B1F3B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></symbol>
+  <symbol id="i-saathi" viewBox="0 0 38 38" fill="none"><rect width="38" height="38" rx="19" fill="#3B6BE0"></rect><path d="M17.41 9.95c.34-1.75 2.84-1.75 3.18 0l.06.29a10.9 10.9 0 0 0 7.69 7.69l.29.06c1.75.34 1.75 2.84 0 3.18l-.29.06a10.9 10.9 0 0 0-7.69 7.69l-.06.29c-.34 1.75-2.84 1.75-3.18 0l-.06-.29a10.9 10.9 0 0 0-7.69-7.69l-.29-.06c-1.75-.34-1.75-2.84 0-3.18l.29-.06a10.9 10.9 0 0 0 7.69-7.69l.06-.29Z" fill="white"></path><circle cx="26.45" cy="27.03" r="1.94" fill="white"></circle><circle cx="26.45" cy="11.64" r="1.94" fill="white"></circle><circle cx="11.23" cy="27.03" r="1.94" fill="white"></circle><circle cx="11.23" cy="11.48" r="1.94" fill="white"></circle></symbol>
+  <symbol id="n-home" viewBox="0 0 22 22" fill="none"><path d="M2.75 9.625L11 2.75L19.25 9.625V18.33a.92.92 0 0 1-.92.92H13.75v-5.5h-5.5v5.5H3.67a.92.92 0 0 1-.92-.92V9.625Z" stroke-width="1.83" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"></path></symbol>
+  <symbol id="n-visits" viewBox="0 0 22 22" fill="none"><path d="M4.58 3.67h12.84c1.01 0 1.83.82 1.83 1.83v11.92c0 1.01-.82 1.83-1.83 1.83H4.58c-1.01 0-1.83-.82-1.83-1.83V5.5c0-1.01.82-1.83 1.83-1.83Z" stroke-width="1.83" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"></path><path d="M7.33 1.83V5.5M14.67 1.83V5.5M2.75 9.17h16.5" stroke-width="1.83" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"></path></symbol>
+  <symbol id="n-ask" viewBox="0 0 22 22" fill="none"><path d="M19.25 13.75c0 .49-.19.95-.54 1.3-.34.34-.81.53-1.29.53H6.42L2.75 19.25V4.58c0-.48.19-.95.54-1.29.34-.35.81-.54 1.29-.54h12.84c.48 0 .95.19 1.29.54.35.34.54.81.54 1.29v9.17Z" stroke-width="1.83" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"></path></symbol>
+  <symbol id="n-earn" viewBox="0 0 22 22" fill="none"><rect x="2.75" y="5.5" width="16.5" height="12.83" rx="2.5" stroke-width="1.83" stroke="currentColor"></rect><path d="M2.75 9.17H19.25" stroke-width="1.83" stroke="currentColor"></path><path d="M14.67 13.75H16.04" stroke-width="1.83" stroke-linecap="round" stroke="currentColor"></path><path d="M5.5 5.5L14.67 2.75L16.04 5.5" stroke-width="1.83" stroke-linejoin="round" stroke="currentColor"></path></symbol>
+  <symbol id="pin" viewBox="0 0 24 31" fill="none"><path d="M12 0C5.37 0 0 5.37 0 12c0 8.4 10.2 17.6 11.1 18.4.5.4 1.3.4 1.8 0C13.8 29.6 24 20.4 24 12 24 5.37 18.63 0 12 0Z" fill="#1B3FA8"></path></symbol>
+</svg>
 <div id="app"></div>
 <noscript>ASHA Saathi needs JavaScript turned on.</noscript>
 <template id="app-template">
 <div class="ph">
-  <div style="position:relative;flex:1 1 0;min-height:0;width:390px">
+  <div style="position:relative;flex:1 1 0;min-height:0;width:100%">
 
-    <!-- ===================== 01 HOME ===================== -->
+    <!-- ===================== SPLASH (3 s) ===================== -->
+    <sc-if value="{{ isSplash }}">
+      <div data-key="splash" class="screen full col" style="background:linear-gradient(180deg,#3B6BE0 0%,#2D54B2 55%,#20387A 100%);align-items:center;justify-content:center">
+        <img class="splash-logo" src="img/logo.webp" alt="ASHA Saathi" width="192" height="81" style="margin-top:-20px">
+        <p class="t11 w4 nw" style="position:absolute;left:0;right:0;bottom:50px;text-align:center;color:#FFFFFF">Powered by NHM</p>
+      </div>
+    </sc-if>
+
+    <!-- ===================== HOME ===================== -->
     <sc-if value="{{ isHome }}">
-      <div data-key="home" class="screen scr" style="position:absolute;inset:0">
-        <div style="position:relative;width:390px;height:306px;background:linear-gradient(145.6deg,#3B6BE0 14.6%,#2D54B2 93.1%);border-radius:0 0 34.3px 34.3px;box-shadow:0 14.9px 35.8px rgba(46,36,128,0.25);overflow:hidden">
-          <span style="position:absolute;left:41.8px;top:10px;font-family:Manrope,Poppins,sans-serif;font-weight:700;font-size:13.7px;color:#FFFFFF">9:41</span>
-          <div class="row" style="position:absolute;left:18px;top:43px;width:354px;gap:12px">
-            <span class="row t17 w7" style="width:44px;height:44px;border-radius:999px;background:#FFD1CE;justify-content:center;color:#1B1F3B;flex-shrink:0">S</span>
-            <span class="col f1" style="color:#FFFFFF">
-              <span class="t11 w4 nw">Thursday, 26 Nov</span>
-              <span class="t17 w6 nw" style="line-height:24px">Namaste, Sunita</span>
-            </span>
-            <button type="button" aria-label="Notifications" class="row" style="width:44px;height:44px;border-radius:999px;background:rgba(255,255,255,0.3);justify-content:center;flex-shrink:0;position:relative">
-              <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 6.66666C5 5.34057 5.52678 4.0688 6.46447 3.13112C7.40215 2.19344 8.67392 1.66666 10 1.66666C11.3261 1.66666 12.5979 2.19344 13.5355 3.13112C14.4732 4.0688 15 5.34057 15 6.66666C15 12.5 17.5 14.1667 17.5 14.1667H2.5C2.5 14.1667 5 12.5 5 6.66666Z" stroke-width="1.66667" stroke-linecap="round" stroke-linejoin="round" stroke="white"></path><path d="M8.58301 17.5C8.72249 17.7537 8.92755 17.9653 9.17675 18.1127C9.42595 18.26 9.71016 18.3378 9.99967 18.3378C10.2892 18.3378 10.5734 18.26 10.8226 18.1127C11.0718 17.9653 11.2769 17.7537 11.4163 17.5" stroke-width="1.66667" stroke-linecap="round" stroke-linejoin="round" stroke="white"></path></svg>
-            </button>
-          </div>
-          <img class="float" src="img/walk.webp" alt="ASHA worker walking to village homes" style="position:absolute;left:-56.7px;top:110px;width:299px;height:274.3px;display:block">
-          <div style="position:absolute;left:254px;top:135px;width:154px;height:100px;color:#FFFFFF">
-            <span class="t11 w5 nw" style="position:absolute;left:0;top:-3px;opacity:0.61">{{ round.label }}</span>
-            <span style="position:absolute;left:0;top:20px;width:110px;font-family:'DM Sans','DM Sans Local',Poppins,sans-serif;font-weight:700;font-size:25px;line-height:22px;letter-spacing:-0.02em">{{ round.big1 }}<br>homes</span>
-            <span class="t11 w4 nw" style="position:absolute;left:0;top:75px">{{ round.left }}</span>
-            <span style="position:absolute;left:0;top:94px;width:96px;height:6px;border-radius:3px;background:rgba(255,255,255,0.3);overflow:hidden"><span class="fill" style="position:absolute;left:0;top:0;height:6px;width:{{ round.fill }}px;border-radius:3px;background:#FFFFFF"></span></span>
-          </div>
-          <div role="tablist" aria-label="Round period" style="position:absolute;left:250px;top:272px;width:115px;height:22px;border-radius:14px;background:rgba(217,217,217,0.29)">
-            <span class="knob" style="position:absolute;top:1px;left:{{ round.knobX }}px;width:57px;height:20px;border-radius:14px;background:#2549A1"></span>
-            <div class="row" style="position:absolute;inset:0">
-              <sc-for list="{{ roundTabs }}" as="rt">
-                <button type="button" role="tab" aria-selected="{{ rt.sel }}" onClick="{{ rt.go }}" class="t8 w4 f1" style="height:22px;text-align:center;color:#FFFFFF;position:relative;opacity:{{ rt.op }}">{{ rt.label }}</button>
-              </sc-for>
-            </div>
+      <div data-key="home" class="screen scr">
+        <div style="position:relative;width:390px;height:323px;background:linear-gradient(145.6deg,#3B6BE0 14.6%,#2D54B2 93.1%);border-radius:0 0 34px 34px;box-shadow:0 0 35.8px rgba(46,36,128,0.25);overflow:hidden">
+          <img class="float" src="img/walk.webp" alt="" style="position:absolute;left:-65px;top:124px;width:453px;height:274px">
+          <span class="row t17 w7" style="position:absolute;left:18px;top:52px;width:44px;height:44px;border-radius:22px;background:#FFD1CE;justify-content:center;color:#1B1F3B">S</span>
+          <span class="t11 w4 nw" style="position:absolute;left:74px;top:54px;color:#FFFFFF">Thursday, 26 Nov</span>
+          <span class="t17 w6 nw" style="position:absolute;left:74px;top:70px;color:#FFFFFF">Namaste, Sunita</span>
+          <button type="button" aria-label="Notifications, 1 new" class="row" style="position:absolute;left:328px;top:52px;width:44px;height:44px;border-radius:22px;background:rgba(255,255,255,0.30);justify-content:center"><svg width="22" height="22"><use href="#i-bell"></use></svg></button>
+          <span style="position:absolute;left:359px;top:50px;width:15px;height:15px;border-radius:50%;background:#FFEBC7"></span>
+          <span class="t11 w5 nw" style="position:absolute;left:249px;top:161px;color:#FFFFFF">{{ round.label }}</span>
+          <span class="w6" style="position:absolute;left:249px;top:186px;width:120px;font-size:25px;line-height:23px;color:#FFFFFF">{{ round.big }}<br>homes</span>
+          <span style="position:absolute;left:249px;top:250px;width:96px;height:6px;border-radius:3px;background:rgba(255,255,255,0.30)"><span style="display:block;width:{{ round.fill }}px;height:6px;border-radius:3px;background:#FFFFFF;transition:width .5s ease"></span></span>
+          <div class="row" style="position:absolute;left:247px;top:275px;width:118px;height:28px;border-radius:20px;background:#DFDFDF;padding:2px">
+            <button type="button" onClick="{{ round.toToday }}" class="t12 w5" style="width:56px;height:24px;border-radius:20px;background:{{ round.todayBg }};color:{{ round.todayFg }};text-align:center">Today</button>
+            <button type="button" onClick="{{ round.toWeek }}" class="t12 w5" style="width:58px;height:24px;border-radius:20px;background:{{ round.weekBg }};color:{{ round.weekFg }};text-align:center">Week</button>
           </div>
         </div>
 
-        <div class="col" style="padding:20px 18px 40px;gap:0">
-          <div class="rise card" style="width:354px;border-radius:24px;overflow:hidden">
-            <div class="row" style="padding:14px 16px 10px;justify-content:space-between">
-              <div class="col" style="width:219px">
-                <p class="t14 w6">Today's route</p>
-                <p class="t11 w4 mut">{{ map.sub }}</p>
-              </div>
-              <span class="t11 w6 nw" style="padding:4px 10px;border-radius:999px;background:#DCE6FF;color:#13286E">{{ map.summary }}</span>
-            </div>
-            <div style="position:relative;width:354px;height:200px;overflow:hidden">
-              <svg width="354" height="200" viewBox="0 0 354 200" fill="none" aria-hidden="true" style="position:absolute;left:0;top:0">
-                <rect width="354" height="200" fill="#F4F2EE"></rect>
-<path d="M0 0H62C58 14 44 22 26 30C14 35 6 38 0 40Z" fill="#DDEFD6"></path>
-<path d="M300 0H354V44C336 50 314 40 300 26C292 18 294 8 300 0Z" fill="#DDEFD6"></path>
-<path d="M310 186C318 178 336 182 354 186V200H306C304 194 306 190 310 186Z" fill="#DDEFD6"></path>
-<path d="M178 132C188 124 214 126 226 134C232 140 226 150 214 154C198 158 180 152 176 144C174 140 174 136 178 132Z" fill="#DDEFD6"></path>
-<path d="M100 140C108 134 122 138 124 146C126 154 118 160 108 158C98 156 94 146 100 140Z" fill="#B5DBF7"></path>
-<rect x="110.0" y="29.0" width="12" height="8" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(0 116.0 33.0)"></rect>
-<rect x="17.2" y="158.7" width="7" height="6" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(11 20.7 161.7)"></rect>
-<rect x="150.5" y="14.4" width="7" height="6" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(-6 154.0 17.4)"></rect>
-<rect x="195.5" y="107.6" width="12" height="8" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(-4 201.5 111.6)"></rect>
-<rect x="60.5" y="111.7" width="12" height="8" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(20 66.5 115.7)"></rect>
-<rect x="245.9" y="107.9" width="9" height="9" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(-11 250.4 112.4)"></rect>
-<rect x="300.9" y="60.2" width="12" height="8" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(24 306.9 64.2)"></rect>
-<rect x="152.2" y="137.6" width="12" height="8" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(20 158.2 141.6)"></rect>
-<rect x="119.1" y="181.1" width="10" height="7" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(25 124.1 184.6)"></rect>
-<rect x="58.6" y="23.5" width="7" height="6" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(22 62.1 26.5)"></rect>
-<rect x="97.1" y="25.8" width="6" height="9" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(-12 100.1 30.3)"></rect>
-<rect x="26.7" y="29.0" width="12" height="8" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(16 32.7 33.0)"></rect>
-<rect x="0.6" y="30.0" width="7" height="6" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(6 4.1 33.0)"></rect>
-<rect x="165.1" y="21.6" width="6" height="9" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(-15 168.1 26.1)"></rect>
-<rect x="260.4" y="141.6" width="6" height="9" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(25 263.4 146.1)"></rect>
-<rect x="287.3" y="32.0" width="7" height="6" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(7 290.8 35.0)"></rect>
-<rect x="70.0" y="183.3" width="10" height="7" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(15 75.0 186.8)"></rect>
-<rect x="51.2" y="105.3" width="7" height="6" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(3 54.7 108.3)"></rect>
-<rect x="222.9" y="16.0" width="7" height="11" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(-21 226.4 21.5)"></rect>
-<rect x="57.3" y="147.7" width="9" height="9" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(18 61.8 152.2)"></rect>
-<rect x="273.4" y="91.2" width="8" height="7" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(-16 277.4 94.7)"></rect>
-<rect x="340.9" y="183.9" width="10" height="7" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(-12 345.9 187.4)"></rect>
-<rect x="166.5" y="188.7" width="9" height="9" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(6 171.0 193.2)"></rect>
-<rect x="288.8" y="92.1" width="12" height="8" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(-15 294.8 96.1)"></rect>
-<rect x="119.5" y="122.0" width="7" height="11" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(-2 123.0 127.5)"></rect>
-<rect x="273.5" y="62.3" width="7" height="11" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(11 277.0 67.8)"></rect>
-<rect x="250.8" y="33.1" width="8" height="7" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(-20 254.8 36.6)"></rect>
-<rect x="190.3" y="26.1" width="7" height="6" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(8 193.8 29.1)"></rect>
-<rect x="48.2" y="189.9" width="8" height="7" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(-20 52.2 193.4)"></rect>
-<rect x="121.9" y="87.5" width="9" height="9" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(-1 126.4 92.0)"></rect>
-<rect x="184.5" y="101.5" width="7" height="6" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(7 188.0 104.5)"></rect>
-<rect x="237.1" y="101.4" width="6" height="9" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(9 240.1 105.9)"></rect>
-<rect x="321.0" y="177.7" width="8" height="7" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(-23 325.0 181.2)"></rect>
-<rect x="271.2" y="172.7" width="8" height="7" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(-15 275.2 176.2)"></rect>
-<rect x="126.7" y="49.1" width="8" height="7" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(23 130.7 52.6)"></rect>
-<rect x="335.3" y="43.2" width="7" height="6" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(-5 338.8 46.2)"></rect>
-<rect x="135.8" y="93.6" width="12" height="8" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(-4 141.8 97.6)"></rect>
-<rect x="344.9" y="77.0" width="6" height="9" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(-6 347.9 81.5)"></rect>
-<rect x="65.7" y="61.2" width="12" height="8" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(10 71.7 65.2)"></rect>
-<rect x="177.7" y="10.8" width="7" height="11" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(12 181.2 16.3)"></rect>
-<rect x="29.6" y="50.7" width="7" height="11" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(8 33.1 56.2)"></rect>
-<rect x="190.4" y="178.4" width="10" height="7" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(-5 195.4 181.9)"></rect>
-<rect x="6.4" y="97.6" width="8" height="7" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(3 10.4 101.1)"></rect>
-<rect x="152.7" y="126.4" width="12" height="8" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(1 158.7 130.4)"></rect>
-<rect x="11.9" y="169.9" width="8" height="7" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(-16 15.9 173.4)"></rect>
-<rect x="6.1" y="130.3" width="7" height="11" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(22 9.6 135.8)"></rect>
-<rect x="306.9" y="131.1" width="12" height="8" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(23 312.9 135.1)"></rect>
-<rect x="333.0" y="71.8" width="6" height="9" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(14 336.0 76.3)"></rect>
-<rect x="290.6" y="14.7" width="12" height="8" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(25 296.6 18.7)"></rect>
-<rect x="40.8" y="64.1" width="10" height="7" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(-2 45.8 67.6)"></rect>
-<rect x="135.4" y="191.3" width="9" height="9" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(17 139.9 195.8)"></rect>
-<rect x="259.4" y="124.2" width="10" height="7" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(-13 264.4 127.7)"></rect>
-<rect x="167.5" y="174.6" width="9" height="9" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(12 172.0 179.1)"></rect>
-<rect x="141.5" y="45.3" width="6" height="9" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(11 144.5 49.8)"></rect>
-<rect x="192.8" y="76.2" width="8" height="7" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(22 196.8 79.7)"></rect>
-<rect x="171.4" y="110.8" width="10" height="7" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(17 176.4 114.3)"></rect>
-<rect x="294.1" y="168.6" width="7" height="6" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(19 297.6 171.6)"></rect>
-<rect x="162.5" y="84.7" width="7" height="11" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(-12 166.0 90.2)"></rect>
-<rect x="103.9" y="181.7" width="8" height="7" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(14 107.9 185.2)"></rect>
-<rect x="305.8" y="91.8" width="8" height="7" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(-1 309.8 95.3)"></rect>
-<rect x="143.0" y="125.7" width="7" height="6" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(-9 146.5 128.7)"></rect>
-<rect x="306.2" y="141.7" width="7" height="6" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(-7 309.7 144.7)"></rect>
-<rect x="256.2" y="6.1" width="12" height="8" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(15 262.2 10.1)"></rect>
-<rect x="263.0" y="71.5" width="7" height="11" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(17 266.5 77.0)"></rect>
-<rect x="316.3" y="49.3" width="12" height="8" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(17 322.3 53.3)"></rect>
-<rect x="81.8" y="101.9" width="7" height="11" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(8 85.3 107.4)"></rect>
-<rect x="26.0" y="98.9" width="8" height="7" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(-16 30.0 102.4)"></rect>
-<rect x="127.6" y="27.6" width="8" height="7" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(-17 131.6 31.1)"></rect>
-<rect x="16.8" y="143.6" width="10" height="7" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(3 21.8 147.1)"></rect>
-<rect x="55.7" y="2.3" width="9" height="9" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(-14 60.2 6.8)"></rect>
-<rect x="180.8" y="178.7" width="7" height="6" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(-8 184.3 181.7)"></rect>
-<rect x="232.1" y="61.7" width="6" height="9" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(-20 235.1 66.2)"></rect>
-<rect x="214.1" y="94.5" width="8" height="7" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(-17 218.1 98.0)"></rect>
-<rect x="29.0" y="139.3" width="7" height="11" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(11 32.5 144.8)"></rect>
-<rect x="174.9" y="71.0" width="7" height="11" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(-14 178.4 76.5)"></rect>
-<rect x="273.1" y="131.7" width="12" height="8" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(17 279.1 135.7)"></rect>
-<rect x="235.2" y="172.4" width="8" height="7" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(-9 239.2 175.9)"></rect>
-<rect x="274.6" y="49.3" width="7" height="11" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(17 278.1 54.8)"></rect>
-<rect x="91.1" y="189.7" width="9" height="9" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(-10 95.6 194.2)"></rect>
-<rect x="79.4" y="8.0" width="10" height="7" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(-12 84.4 11.5)"></rect>
-<rect x="308.9" y="176.1" width="7" height="11" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(-5 312.4 181.6)"></rect>
-<rect x="5.3" y="50.5" width="8" height="7" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(-24 9.3 54.0)"></rect>
-<rect x="208.5" y="71.4" width="7" height="11" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(-3 212.0 76.9)"></rect>
-<rect x="10.9" y="21.0" width="9" height="9" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(-6 15.4 25.5)"></rect>
-<rect x="315.7" y="145.7" width="7" height="6" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(-24 319.2 148.7)"></rect>
-<rect x="276.7" y="34.9" width="6" height="9" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(18 279.7 39.4)"></rect>
-<rect x="325.8" y="146.7" width="6" height="9" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(-6 328.8 151.2)"></rect>
-<rect x="131.2" y="170.2" width="8" height="7" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(-25 135.2 173.7)"></rect>
-<rect x="201.4" y="23.7" width="6" height="9" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(23 204.4 28.2)"></rect>
-<rect x="35.7" y="185.8" width="7" height="6" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(-14 39.2 188.8)"></rect>
-<rect x="90.9" y="134.0" width="6" height="9" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(-12 93.9 138.5)"></rect>
-<rect x="73.7" y="130.9" width="6" height="9" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(-24 76.7 135.4)"></rect>
-<rect x="76.7" y="153.4" width="6" height="9" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(-20 79.7 157.9)"></rect>
-<rect x="53.9" y="57.7" width="6" height="9" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(10 56.9 62.2)"></rect>
-<rect x="86.5" y="20.0" width="8" height="7" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(4 90.5 23.5)"></rect>
-<rect x="41.5" y="22.2" width="6" height="9" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(0 44.5 26.7)"></rect>
-<rect x="280.8" y="17.5" width="6" height="9" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(-13 283.8 22.0)"></rect>
-<rect x="286.5" y="54.7" width="7" height="11" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(-11 290.0 60.2)"></rect>
-<rect x="109.2" y="57.0" width="9" height="9" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(24 113.7 61.5)"></rect>
-<rect x="17.7" y="58.7" width="7" height="6" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(-6 21.2 61.7)"></rect>
-<rect x="237.1" y="21.9" width="7" height="11" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(24 240.6 27.4)"></rect>
-<rect x="337.0" y="152.6" width="9" height="9" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(19 341.5 157.1)"></rect>
-<rect x="210.1" y="18.6" width="8" height="7" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(-19 214.1 22.1)"></rect>
-<rect x="320.9" y="74.9" width="7" height="6" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(17 324.4 77.9)"></rect>
-<rect x="282.5" y="163.7" width="7" height="6" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(-24 286.0 166.7)"></rect>
-<rect x="297.5" y="119.2" width="12" height="8" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(11 303.5 123.2)"></rect>
-<rect x="321.9" y="84.0" width="9" height="9" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(15 326.4 88.5)"></rect>
-<rect x="76.2" y="73.7" width="9" height="9" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(10 80.7 78.2)"></rect>
-<rect x="50.8" y="163.7" width="10" height="7" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(2 55.8 167.2)"></rect>
-<rect x="239.8" y="144.3" width="7" height="6" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(16 243.3 147.3)"></rect>
-<rect x="307.3" y="81.3" width="8" height="7" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(-17 311.3 84.8)"></rect>
-<rect x="3.1" y="166.0" width="6" height="9" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(2 6.1 170.5)"></rect>
-<rect x="134.9" y="17.0" width="8" height="7" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(-12 138.9 20.5)"></rect>
-<rect x="85.0" y="163.1" width="10" height="7" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(-5 90.0 166.6)"></rect>
-<rect x="246.4" y="172.0" width="7" height="6" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(-15 249.9 175.0)"></rect>
-<rect x="58.8" y="183.8" width="9" height="9" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(10 63.3 188.3)"></rect>
-<rect x="21.0" y="190.8" width="10" height="7" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(4 26.0 194.3)"></rect>
-<rect x="118.7" y="68.1" width="7" height="11" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(14 122.2 73.6)"></rect>
-<rect x="219.3" y="66.8" width="9" height="9" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(6 223.8 71.3)"></rect>
-<rect x="153.1" y="109.7" width="10" height="7" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(5 158.1 113.2)"></rect>
-<rect x="48.8" y="138.7" width="10" height="7" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(21 53.8 142.2)"></rect>
-<rect x="154.0" y="171.9" width="10" height="7" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(16 159.0 175.4)"></rect>
-<rect x="5.7" y="63.0" width="7" height="6" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(3 9.2 66.0)"></rect>
-<rect x="254.7" y="19.2" width="8" height="7" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(-9 258.7 22.7)"></rect>
-<rect x="296.7" y="106.2" width="9" height="9" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(21 301.2 110.7)"></rect>
-<rect x="249.8" y="142.2" width="7" height="11" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(-6 253.3 147.7)"></rect>
-<rect x="98.1" y="107.1" width="8" height="7" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(-20 102.1 110.6)"></rect>
-<rect x="262.7" y="114.1" width="8" height="7" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(-8 266.7 117.6)"></rect>
-<rect x="240.5" y="59.2" width="7" height="6" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(10 244.0 62.2)"></rect>
-<rect x="51.2" y="32.6" width="10" height="7" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(22 56.2 36.1)"></rect>
-<rect x="333.4" y="51.7" width="8" height="7" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(7 337.4 55.2)"></rect>
-<rect x="94.5" y="41.4" width="8" height="7" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(8 98.5 44.9)"></rect>
-<rect x="106.5" y="68.6" width="9" height="9" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(22 111.0 73.1)"></rect>
-<rect x="194.9" y="98.0" width="8" height="7" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(14 198.9 101.5)"></rect>
-<rect x="139.1" y="181.2" width="8" height="7" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(-3 143.1 184.7)"></rect>
-<rect x="273.0" y="163.5" width="7" height="6" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(-2 276.5 166.5)"></rect>
-<rect x="304.8" y="164.9" width="6" height="9" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(13 307.8 169.4)"></rect>
-<rect x="152.8" y="23.7" width="7" height="6" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(-9 156.3 26.7)"></rect>
-<rect x="226.6" y="99.5" width="7" height="6" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(-20 230.1 102.5)"></rect>
-<rect x="65.5" y="35.8" width="10" height="7" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(6 70.5 39.3)"></rect>
-<rect x="138.0" y="83.6" width="10" height="7" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(15 143.0 87.1)"></rect>
-<rect x="163.0" y="151.4" width="10" height="7" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(-13 168.0 154.9)"></rect>
-<rect x="38.7" y="56.0" width="7" height="6" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(9 42.2 59.0)"></rect>
-<rect x="28.9" y="64.7" width="7" height="6" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(20 32.4 67.7)"></rect>
-<rect x="331.3" y="186.5" width="7" height="11" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(-19 334.8 192.0)"></rect>
-<rect x="187.4" y="13.5" width="8" height="7" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(-18 191.4 17.0)"></rect>
-<rect x="261.5" y="166.8" width="7" height="6" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(-0 265.0 169.8)"></rect>
-<rect x="281.5" y="105.6" width="9" height="9" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(-8 286.0 110.1)"></rect>
-<rect x="150.7" y="53.6" width="9" height="9" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(22 155.2 58.1)"></rect>
-<rect x="128.1" y="59.3" width="7" height="11" rx="1" fill="#E6E3DE" stroke="#D9D5CF" stroke-width="0.6" transform="rotate(25 131.6 64.8)"></rect>
-<path d="M0 121L20 122" stroke="#D3D6DB" stroke-width="9" stroke-linecap="round" fill="none"></path>
-<path d="M20 122L50 126" stroke="#D3D6DB" stroke-width="9" stroke-linecap="round" fill="none"></path>
-<path d="M50 126C78 132 104 120 130 112" stroke="#D3D6DB" stroke-width="9" stroke-linecap="round" fill="none"></path>
-<path d="M130 112C170 100 205 82 248 88" stroke="#D3D6DB" stroke-width="9" stroke-linecap="round" fill="none"></path>
-<path d="M248 88C286 92 320 64 354 62" stroke="#D3D6DB" stroke-width="9" stroke-linecap="round" fill="none"></path>
-<path d="M130 112C128 130 150 140 146 160" stroke="#D3D6DB" stroke-width="6.5" stroke-linecap="round" fill="none"></path>
-<path d="M146 160C142 176 160 186 156 200" stroke="#D3D6DB" stroke-width="6.5" stroke-linecap="round" fill="none"></path>
-<path d="M248 88C250 74 262 70 262 58" stroke="#D3D6DB" stroke-width="6.5" stroke-linecap="round" fill="none"></path>
-<path d="M262 58C262 40 280 22 276 0" stroke="#D3D6DB" stroke-width="6.5" stroke-linecap="round" fill="none"></path>
-<path d="M130 112C118 92 96 82 92 60" stroke="#D3D6DB" stroke-width="6.5" stroke-linecap="round" fill="none"></path>
-<path d="M92 60C88 40 70 20 74 0" stroke="#D3D6DB" stroke-width="6.5" stroke-linecap="round" fill="none"></path>
-<path d="M92 60C60 56 30 40 0 46" stroke="#D3D6DB" stroke-width="6.5" stroke-linecap="round" fill="none"></path>
-<path d="M92 60C140 30 215 30 262 58" stroke="#D3D6DB" stroke-width="6.5" stroke-linecap="round" fill="none"></path>
-<path d="M248 88C270 110 296 126 292 150" stroke="#D3D6DB" stroke-width="6.5" stroke-linecap="round" fill="none"></path>
-<path d="M292 150C316 166 336 170 354 176" stroke="#D3D6DB" stroke-width="6.5" stroke-linecap="round" fill="none"></path>
-<path d="M146 160C200 180 250 166 292 150" stroke="#D3D6DB" stroke-width="6.5" stroke-linecap="round" fill="none"></path>
-<path d="M50 126C40 140 46 156 40 172" stroke="#D3D6DB" stroke-width="6.5" stroke-linecap="round" fill="none"></path>
-<path d="M40 172C26 182 12 190 0 190" stroke="#D3D6DB" stroke-width="6.5" stroke-linecap="round" fill="none"></path>
-<path d="M40 172C80 186 116 168 146 160" stroke="#D3D6DB" stroke-width="6.5" stroke-linecap="round" fill="none"></path>
-<path d="M0 121L20 122" stroke="#FFF6D9" stroke-width="7" stroke-linecap="round" fill="none"></path>
-<path d="M20 122L50 126" stroke="#FFF6D9" stroke-width="7" stroke-linecap="round" fill="none"></path>
-<path d="M50 126C78 132 104 120 130 112" stroke="#FFF6D9" stroke-width="7" stroke-linecap="round" fill="none"></path>
-<path d="M130 112C170 100 205 82 248 88" stroke="#FFF6D9" stroke-width="7" stroke-linecap="round" fill="none"></path>
-<path d="M248 88C286 92 320 64 354 62" stroke="#FFF6D9" stroke-width="7" stroke-linecap="round" fill="none"></path>
-<path d="M130 112C128 130 150 140 146 160" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" fill="none"></path>
-<path d="M146 160C142 176 160 186 156 200" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" fill="none"></path>
-<path d="M248 88C250 74 262 70 262 58" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" fill="none"></path>
-<path d="M262 58C262 40 280 22 276 0" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" fill="none"></path>
-<path d="M130 112C118 92 96 82 92 60" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" fill="none"></path>
-<path d="M92 60C88 40 70 20 74 0" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" fill="none"></path>
-<path d="M92 60C60 56 30 40 0 46" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" fill="none"></path>
-<path d="M92 60C140 30 215 30 262 58" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" fill="none"></path>
-<path d="M248 88C270 110 296 126 292 150" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" fill="none"></path>
-<path d="M292 150C316 166 336 170 354 176" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" fill="none"></path>
-<path d="M146 160C200 180 250 166 292 150" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" fill="none"></path>
-<path d="M50 126C40 140 46 156 40 172" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" fill="none"></path>
-<path d="M40 172C26 182 12 190 0 190" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" fill="none"></path>
-<path d="M40 172C80 186 116 168 146 160" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" fill="none"></path>
-<circle cx="170" cy="58" r="5" fill="#8A8F98" stroke="#FFFFFF" stroke-width="1.2"></circle><path d="M170 55L172.4 58.2H171.4V60.6H168.6V58.2H167.6Z" fill="#FFFFFF"></path>
-<text x="178" y="60.5" font-family="Poppins, sans-serif" font-size="6.2" font-weight="500" fill="#6B6F76" text-anchor="start" stroke="#F4F2EE" stroke-width="2" paint-order="stroke">Shiv Mandir</text>
-<circle cx="200" cy="124" r="5" fill="#5B8DEF" stroke="#FFFFFF" stroke-width="1.2"></circle><path d="M197.8 121.6H202.2V126.4H197.8Z" fill="#FFFFFF"></path>
-<text x="207" y="126.5" font-family="Poppins, sans-serif" font-size="6.2" font-weight="500" fill="#6B6F76" text-anchor="start" stroke="#F4F2EE" stroke-width="2" paint-order="stroke">Gram Panchayat</text>
-<circle cx="46" cy="92" r="5" fill="#E06F9A" stroke="#FFFFFF" stroke-width="1.2"></circle><path d="M46 89.2A1.2 1.2 0 1 1 46 91.6A1.2 1.2 0 1 1 46 89.2ZM44 94.8C44 92.4 48 92.4 48 94.8Z" fill="#FFFFFF"></path>
-<text x="53" y="94.5" font-family="Poppins, sans-serif" font-size="6.2" font-weight="500" fill="#6B6F76" text-anchor="start" stroke="#F4F2EE" stroke-width="2" paint-order="stroke">Anganwadi Kendra</text>
-<circle cx="206" cy="187" r="5" fill="#E8710A" stroke="#FFFFFF" stroke-width="1.2"></circle><path d="M203.6 185.4H208.4L208 189.4H204Z" fill="#FFFFFF"></path>
-<text x="213" y="189.5" font-family="Poppins, sans-serif" font-size="6.2" font-weight="500" fill="#C25E06" text-anchor="start" stroke="#F4F2EE" stroke-width="2" paint-order="stroke">Sharma Kirana</text>
-<text x="104" y="166.5" font-family="Poppins, sans-serif" font-size="5.6" font-weight="500" fill="#4C86C2" text-anchor="start" stroke="#F4F2EE" stroke-width="2" paint-order="stroke">Talab</text>
-<text x="176" y="97" font-family="Poppins, sans-serif" font-size="5.6" font-weight="500" fill="#8A8F98" text-anchor="start" stroke="#F4F2EE" stroke-width="2" paint-order="stroke" transform="rotate(-14 176 97)">Main Road</text>
-<text x="229" y="169" font-family="Poppins, sans-serif" font-size="5.4" font-weight="500" fill="#8A8F98" text-anchor="start" stroke="#F4F2EE" stroke-width="2" paint-order="stroke" transform="rotate(-6 229 169)">Talab Road</text>
-<text x="140" y="36" font-family="Poppins, sans-serif" font-size="5.4" font-weight="500" fill="#8A8F98" text-anchor="start" stroke="#F4F2EE" stroke-width="2" paint-order="stroke" transform="rotate(-6 140 36)">Mandir Gali</text>
-                <path d="{{ map.doneD }}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke="#9DB5F5" stroke-dasharray="1.9 5.6"></path>
-                <path d="{{ map.routeD }}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" stroke="#9DB5F5" stroke-opacity="0.45"></path>
-                <path class="route-dash" d="{{ map.routeD }}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke="#3B6BE0" stroke-dasharray="10.3 6.2"></path>
-                <sc-for list="{{ map.done }}" as="d">
-                  <circle cx="{{ d.x }}" cy="{{ d.y }}" r="8" fill="#C9D3EE" stroke-width="2" stroke="white"></circle>
-                </sc-for>
-                <circle class="you-pulse" cx="{{ map.you.x }}" cy="{{ map.you.y }}" r="14" fill="#3B6BE0" fill-opacity="0.18"></circle>
-                <circle cx="{{ map.you.x }}" cy="{{ map.you.y }}" r="7" fill="#3B6BE0" stroke-width="3" stroke="white"></circle>
-              </svg>
-              <sc-for list="{{ map.pins }}" as="p">
-                <button type="button" class="pin" onClick="{{ p.open }}" aria-label="{{ p.label }}" style="position:absolute;left:{{ p.left }}px;top:{{ p.top }}px;width:28px;height:34px">
-                  <svg width="28" height="34" viewBox="0 0 28 34" fill="none" aria-hidden="true" style="position:absolute;left:0;top:0"><path d="M14 33C14 33 2 21 2 13C2 9.8174 3.26428 6.76515 5.51472 4.51472C7.76515 2.26428 10.8174 1 14 1C17.1826 1 20.2348 2.26428 22.4853 4.51472C24.7357 6.76515 26 9.8174 26 13C26 21 14 33 14 33Z" fill="{{ p.color }}" stroke-width="2" stroke="white"></path></svg>
-                  <span class="t11 w7" style="position:absolute;left:0;top:5px;width:28px;text-align:center;color:#FFFFFF">{{ p.n }}</span>
-                  <span class="t11 w6 nw" style="position:absolute;left:14px;top:-22px;transform:translateX(-50%);padding:2px 8px;border-radius:999px;background:#FFFFFF;color:#1B1F3B">{{ p.name }}</span>
-                </button>
-              </sc-for>
-              <span class="t11 w6" style="position:absolute;left:{{ map.you.lx }}px;top:{{ map.you.ly }}px;padding:2px 6px;border-radius:999px;background:#FFFFFF;color:#1B3FA8">You</span>
-            </div>
-            <div class="row" style="flex-wrap:wrap;gap:6px;padding:10px 16px 14px">
-              <sc-for list="{{ map.pins }}" as="p">
-                <span class="row" style="gap:6px;padding:4px 10px 4px 4px;border-radius:999px;background:#F7F9FF">
-                  <span class="row t11 w7" style="width:18px;height:18px;border-radius:9px;background:{{ p.color }};justify-content:center;color:#FFFFFF">{{ p.n }}</span>
-                  <span class="t11 w5 nw">{{ p.name }}</span>
-                </span>
-              </sc-for>
-            </div>
+        <div class="col" style="padding:40px 18px 0;gap:0">
+          <div class="row st" style="justify-content:space-between;margin-bottom:12px">
+            <span class="t20 w6 ink">Next visits</span>
+            <button type="button" onClick="{{ goVisits }}" class="t16 w6" style="color:#3B6BE0">See all</button>
           </div>
-
-
-          <div class="col rise card" style="width:354px;margin-top:16px;gap:10px;padding:14px 16px;border-radius:24px;animation-delay:.08s">
-            <div class="row st" style="justify-content:space-between">
-              <p class="t14 w6 nw">Your earnings</p>
-              <div role="tablist" aria-label="Earnings period" class="row" style="padding:2px;border-radius:999px;background:#EEF2FC">
-                <sc-for list="{{ earn.tabs }}" as="t">
-                  <button type="button" role="tab" aria-selected="{{ t.sel }}" onClick="{{ t.go }}" class="t11 w6 nw" style="padding:3px 10px;border-radius:999px;background:{{ t.homeBg }};color:{{ t.homeFg }}">{{ t.short }}</button>
-                </sc-for>
-              </div>
-            </div>
-            <button type="button" class="row st" onClick="{{ goEarnings }}" style="gap:12px">
-              <span class="row t17 w7" style="width:44px;height:44px;border-radius:12px;background:#FFEBC7;color:#6B4A00;justify-content:center;flex-shrink:0">₹</span>
-              <span class="col f1">
-                <span style="font-family:'DM Sans','DM Sans Local',Poppins,sans-serif;font-weight:700;font-size:24px;line-height:28px;color:#1B1F3B">{{ earn.total }}</span>
-                <span class="t11 w4 mut nw">{{ earn.label }}</span>
-              </span>
-              <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true" style="flex-shrink:0"><path d="M7.5 15L12.5 10L7.5 5" stroke-width="1.66667" stroke-linecap="round" stroke-linejoin="round" stroke="#13286E"></path></svg>
+          <div class="col" style="gap:4px">
+            <sc-for list="{{ nextVisits }}" as="r">
+              <button type="button" onClick="{{ r.open }}" class="vrow">
+                <span class="avatar"><svg width="24" height="24"><use href="#i-person"></use></svg></span>
+                <span class="col f1" style="gap:1px"><span class="t14 w6 ink nw">{{ r.name }}</span><span class="t11 w4 mut nw">{{ r.sub }}</span></span>
+                <svg width="24" height="24"><use href="#i-chev"></use></svg>
+              </button>
+            </sc-for>
+            <button type="button" onClick="{{ goVisits }}" class="vrow" style="margin-top:1px">
+              <span class="avatar"><svg width="28" height="28"><use href="#i-plus"></use></svg></span>
+              <span class="col f1" style="gap:0"><span class="t14 w6 ink nw">Add New Visit for Today</span><span class="t11 w4 mut nw">Pick a household for today</span></span>
+              <svg width="24" height="24"><use href="#i-chev"></use></svg>
             </button>
-            <button type="button" onClick="{{ goEarnings }}" class="t11 w6 st" style="padding:6px 10px;border-radius:10px;background:#FFEBC7;color:#6B4A00">{{ earn.homeLine }} →</button>
           </div>
 
-          <sc-if value="{{ hasPending }}">
-            <div class="row" style="width:354px;justify-content:space-between;margin-top:21px">
-              <p class="t17 w6 nw">Next visits</p>
-              <p class="t11 w5 nw" style="color:#3B6BE0">Most urgent first</p>
-            </div>
-            <div class="col" style="gap:10px;margin-top:12px;width:354px">
-              <sc-for list="{{ visitCards }}" as="vc">
-                <button type="button" class="row lift rise card" onClick="{{ vc.open }}" style="width:354px;gap:12px;padding:12px;border-radius:20px">
-                  <span class="row" style="width:46px;height:46px;border-radius:14px;background:{{ vc.soft }};color:{{ vc.accent }};justify-content:center;flex-shrink:0">
-                    <sc-if value="{{ vc.isNB }}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7" r="3.2"></circle><path d="M6 21c0-5 2.7-8.5 6-8.5s6 3.5 6 8.5z"></path><path d="M9.5 16c1.5 1 3.5 1 5 0"></path></svg></sc-if>
-                    <sc-if value="{{ vc.isPG }}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 4.5C13.5 5.88 12.38 7 11 7C9.62 7 8.5 5.88 8.5 4.5C8.5 3.12 9.62 2 11 2C12.38 2 13.5 3.12 13.5 4.5Z"></path><path d="M9.5 9C8.3 12 8.3 15.5 9.5 18V22H13.5V18.8C16.3 18.3 17.8 16.2 17.3 14.2C16.8 12.1 15 11.5 13.5 11.8V9H9.5Z"></path></svg></sc-if>
-                    <sc-if value="{{ vc.isNCD }}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 8.6a5 5 0 0 0-8.8-3.2A5 5 0 0 0 3.2 8.6c0 5.4 8.8 11.4 8.8 11.4s8.8-6 8.8-11.4z"></path><path d="M6.5 12h2.5l1.5-3 3 6 1.5-3h2.5"></path></svg></sc-if>
-                    <sc-if value="{{ vc.isTB }}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.5 3.5a5 5 0 0 1 7 7l-7 7a5 5 0 0 1-7-7z"></path><path d="M7 10l7 7"></path></svg></sc-if>
-                  </span>
-                  <span class="col f1" style="gap:1px">
-                    <span class="t14 w6 nw">{{ vc.person }}</span>
-                    <span class="t11 w4 mut nw">{{ vc.detail }}</span>
-                  </span>
-                  <span class="t11 w6 nw" style="padding:4px 10px;border-radius:999px;background:{{ vc.soft }};color:{{ vc.accent }}">{{ vc.tag }}</span>
-                </button>
+          <div class="card" style="position:relative;width:354px;height:327px;margin-top:24px;overflow:hidden">
+            <span class="t20 w6 ink nw" style="position:absolute;left:17px;top:16px;line-height:20px">Today's route</span>
+            <span class="t12 w4 mut nw" style="position:absolute;left:17px;top:39px">{{ route.sub }}</span>
+            <span class="t12 w5 nw row" style="position:absolute;left:233px;top:13px;height:26px;padding:0 13px;border-radius:12px;background:#CEDAF7;color:#13286E">{{ route.summary }}</span>
+            <img src="img/map.webp" alt="Map of today's walking route" style="position:absolute;left:-9px;top:69px;width:372px;height:258px">
+            <sc-if value="{{ route.hasRoute }}">
+              <svg width="354" height="327" style="position:absolute;left:0;top:0;pointer-events:none" aria-hidden="true"><path d="M95 284 L104 271 L111 259 L120 244 L128 228 L135 212 L141 196 L144 186" stroke="#1B3FA8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"></path></svg>
+              <span class="pulse" style="position:absolute;left:120px;top:165px;width:49px;height:49px;border-radius:50%;background:rgba(40,82,162,0.22)"></span>
+              <span style="position:absolute;left:132px;top:177px;width:25px;height:25px;border-radius:50%;background:rgba(40,82,162,0.46)"></span>
+            </sc-if>
+            <span style="position:absolute;left:88px;top:277px;width:14px;height:14px;border-radius:50%;background:#3B6BE0;box-shadow:0 0 0 3px #FFFFFF"></span>
+            <sc-for list="{{ route.pins }}" as="p">
+              <button type="button" onClick="{{ p.open }}" aria-label="Stop {{ p.n }}: {{ p.name }}" class="t11 w6 ink nw row" style="position:absolute;left:{{ p.lx }}px;top:{{ p.ly }}px;height:20px;padding:0 8px;border-radius:10px;background:#FFFFFF;justify-content:center">{{ p.name }}</button>
+              <button type="button" onClick="{{ p.open }}" aria-hidden="true" tabindex="-1" style="position:absolute;left:{{ p.px }}px;top:{{ p.py }}px;width:24px;height:31px">
+                <svg width="24" height="31" style="position:absolute;left:0;top:0"><use href="#pin"></use></svg>
+                <span class="t11 w7" style="position:absolute;left:0;top:4px;width:24px;text-align:center;color:#FFFFFF">{{ p.n }}</span>
+              </button>
+            </sc-for>
+            <button type="button" onClick="{{ route.nav }}" class="row t16 w6" style="position:absolute;left:171px;top:279px;width:170px;height:35px;border-radius:20px;background:#6C90E8;color:#FFFFFF;justify-content:center;gap:6px;line-height:16px">Start Navigation <svg width="16" height="16"><use href="#i-chev-w"></use></svg></button>
+          </div>
+
+          <sc-if value="{{ hasDoneToday }}">
+            <span class="t20 w6 ink nw" style="margin-top:24px;margin-bottom:12px">Completed today</span>
+            <div class="card col" style="width:354px;padding:8px 0">
+              <sc-for list="{{ doneToday }}" as="d">
+                <div class="row st" style="height:60px;padding:0 15px 0 16px;gap:12px">
+                  <span class="row" style="width:28px;height:28px;border-radius:14px;background:#3B6BE0;justify-content:center"><svg width="18" height="18"><use href="#i-check-w"></use></svg></span>
+                  <span class="col f1"><span class="t12 w6 ink nw">{{ d.name }}</span><span class="t11 w4 mut nw">{{ d.what }}</span></span>
+                  <span class="t11 w6 blu nw">{{ d.time }}</span>
+                </div>
               </sc-for>
             </div>
           </sc-if>
 
-          <div class="row" style="width:354px;justify-content:space-between;margin-top:21px">
-            <p class="t17 w6 nw">Completed today</p>
-            <p class="t11 w5 nw mut">Tap to reopen</p>
+          <span class="t20 w6 ink nw" style="margin-top:23px;margin-bottom:12px">Completed yesterday</span>
+          <div class="card col" style="width:354px;height:164px;padding-top:14px;margin-bottom:22px;overflow:hidden">
+            <sc-for list="{{ doneYesterday }}" as="d">
+              <div class="row st" style="height:60px;padding:0 15px 0 16px;gap:12px;align-items:flex-start">
+                <span class="row" style="width:28px;height:28px;border-radius:14px;background:#3B6BE0;justify-content:center;margin-top:2px"><svg width="18" height="18"><use href="#i-check-w"></use></svg></span>
+                <span class="col f1"><span class="t12 w6 ink nw">{{ d.name }}</span><span class="t11 w4 mut nw">{{ d.what }}</span></span>
+                <span class="t11 w6 blu nw" style="margin-top:8px">{{ d.time }}</span>
+              </div>
+            </sc-for>
           </div>
-          <div class="col card" style="width:354px;margin-top:12px;border-radius:20px;padding:4px 16px">
-            <sc-for list="{{ doneRows }}" as="dr">
-              <button type="button" class="row st" onClick="{{ dr.open }}" style="gap:12px;padding:10px 0">
-                <span class="row pop" style="width:28px;height:28px;border-radius:14px;background:#3B6BE0;justify-content:center;flex-shrink:0">
-                  <svg width="14" height="14" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M15 4.5L6.75 12.75L3 9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke="white"></path></svg>
-                </span>
-                <span class="col f1">
-                  <span class="t12 w6 nw">{{ dr.person }}</span>
-                  <span class="t11 w4 mut nw">{{ dr.what }}</span>
-                </span>
-                <span class="t11 w6 nw" style="color:#1B3FA8">{{ dr.time }}</span>
+        </div>
+      </div>
+    </sc-if>
+
+    <!-- ===================== VISITS (date strip) ===================== -->
+    <sc-if value="{{ isVisits }}">
+      <div data-key="visits" class="screen scr">
+        <div style="position:relative;width:390px;height:201px;background:#DCE6FF;border-radius:0 0 28px 28px">
+          <button type="button" aria-label="Back to Home" onClick="{{ backVisits }}" class="row" style="position:absolute;left:6px;top:54px;width:36px;height:36px;justify-content:center"><svg width="24" height="24"><use href="#i-back"></use></svg></button>
+          <label class="row" style="position:absolute;left:46px;top:46px;width:323px;height:40px;border-radius:28px;background:#F7F9FF;padding:0 12px 0 15px">
+            <input type="search" aria-label="Search households" placeholder="Search Households" onInput="{{ setQ }}" class="f1 t16 w4" style="height:40px">
+            <svg width="24" height="24"><use href="#i-search"></use></svg>
+          </label>
+          <div class="row" style="position:absolute;left:16px;top:115px;gap:4px">
+            <sc-for list="{{ days }}" as="d">
+              <button type="button" onClick="{{ d.pick }}" aria-pressed="{{ d.on }}" class="col" style="width:48px;align-items:center;gap:6px">
+                <span style="font-size:14px;line-height:16px;font-weight:{{ d.dW }};color:{{ d.dFg }}">{{ d.d }}</span>
+                <span class="row" style="width:44px;height:44px;border-radius:27px;background:{{ d.cBg }};justify-content:center;font-size:16px;line-height:16px;font-weight:{{ d.cW }};color:{{ d.cFg }}">{{ d.n }}</span>
+              </button>
+            </sc-for>
+          </div>
+        </div>
+        <div class="col" style="padding:38px 18px 24px">
+          <div class="row st" style="justify-content:space-between;margin-bottom:12px">
+            <span class="t20 w6 ink nw">{{ visitsTitle }}</span>
+            <span class="t16 w4 nw" style="color:rgba(15,27,56,0.5)">{{ dayLabel }}</span>
+          </div>
+          <div class="col" style="gap:8px">
+            <sc-for list="{{ dayRows }}" as="r">
+              <button type="button" onClick="{{ r.open }}" class="vrow rise">
+                <span class="avatar"><svg width="24" height="24"><use href="#i-person"></use></svg></span>
+                <span class="col f1" style="gap:1px"><span class="t14 w6 ink nw">{{ r.name }}</span><span class="t11 w4 mut nw">{{ r.sub }}</span></span>
+                <svg width="24" height="24"><use href="#i-chev"></use></svg>
+              </button>
+            </sc-for>
+            <sc-if value="{{ noDayRows }}"><p class="t13 w4 mut" style="padding:8px 4px">No visits planned for this day.</p></sc-if>
+            <sc-if value="{{ isToday }}">
+              <button type="button" onClick="{{ goAdd }}" class="vrow">
+                <span class="avatar"><svg width="28" height="28"><use href="#i-plus"></use></svg></span>
+                <span class="t14 w6 ink nw f1">Add New Visit for Today</span>
+                <svg width="24" height="24"><use href="#i-chev"></use></svg>
+              </button>
+            </sc-if>
+          </div>
+        </div>
+        <sc-if value="{{ hasToast }}"><p class="rise t12 w6" style="position:absolute;left:18px;right:18px;bottom:16px;padding:12px 16px;border-radius:14px;background:#1B1F3B;color:#FFFFFF">{{ toast }}</p></sc-if>
+      </div>
+    </sc-if>
+
+    <!-- ===================== SELECT HOUSEHOLD FOR VISIT ===================== -->
+    <sc-if value="{{ isAddVisit }}">
+      <div data-key="addvisit" class="screen scr">
+        <div class="row" style="width:390px;height:106px;padding:42px 18px 0 6px;background:#DCE6FF;border-radius:0 0 20px 20px;gap:6px">
+          <button type="button" aria-label="Back to Visits" onClick="{{ backAdd }}" class="row" style="width:36px;height:36px;justify-content:center"><svg width="24" height="24"><use href="#i-back"></use></svg></button>
+          <span class="t20 w6 ink nw">Select Household for Visit</span>
+        </div>
+        <div class="col" style="padding:13px 16px 24px 16px;gap:0">
+          <label class="row" style="margin-left:2px;width:356px;height:40px;border-radius:28px;background:#FFFFFF;box-shadow:inset 0 0 0 1px #4A4F6A;padding:0 14px 0 15px">
+            <input type="search" aria-label="Search households" placeholder="Search Households" onInput="{{ setHQ }}" class="f1 t16 w4" style="height:40px">
+            <svg width="24" height="24"><use href="#i-search"></use></svg>
+          </label>
+          <button type="button" onClick="{{ goNewHouse }}" class="row" style="margin-top:8px;width:358px;height:72px;border-radius:20px;background:#DCE6FF;padding:0 16px 0 14px;gap:12px">
+            <span class="row" style="width:44px;height:44px;border-radius:12px;background:#3B6BE0;justify-content:center"><svg width="24" height="24"><use href="#i-house"></use></svg></span>
+            <span class="col f1"><span class="t14 w6 nw nav">New household</span><span class="t11 w4 nw nav">Register a family just by talking</span></span>
+            <svg width="20" height="20"><use href="#i-chev-n"></use></svg>
+          </button>
+          <div class="row" style="margin-top:39px;margin-left:4px;gap:5px">
+            <span class="t16 w5 ink nw" style="margin-right:4px">Sort by :</span>
+            <sc-for list="{{ sorts }}" as="o">
+              <button type="button" onClick="{{ o.pick }}" class="t11 w5 nw" style="height:28px;padding:0 12px;border-radius:22px;background:{{ o.bg }};color:{{ o.fg }};box-shadow:inset 0 0 0 1px #C9D3EE">{{ o.label }}</button>
+            </sc-for>
+          </div>
+          <div class="col" style="margin-top:10px;margin-left:2px;gap:8px">
+            <sc-for list="{{ hhRows }}" as="r">
+              <button type="button" onClick="{{ r.open }}" class="vrow">
+                <span class="avatar"><svg width="24" height="24"><use href="#i-person"></use></svg></span>
+                <span class="col f1" style="gap:1px"><span class="t14 w6 ink nw">{{ r.name }}</span><span class="t11 w4 mut nw">{{ r.sub }}</span></span>
+                <svg width="24" height="24"><use href="#i-chev"></use></svg>
               </button>
             </sc-for>
           </div>
         </div>
       </div>
-      <div aria-hidden="true" style="position:absolute;left:0;bottom:0;width:390px;height:35px;background:linear-gradient(0deg,#FFFFFF 0%,rgba(255,255,255,0) 100%);pointer-events:none"></div>
     </sc-if>
 
-    <!-- ===================== 02 VISITS ===================== -->
-    <sc-if value="{{ isVisits }}">
-      <div data-key="visits" class="screen scr col" style="position:absolute;inset:0;gap:14px;padding:24px 16px 16px">
-        <div class="col st" style="gap:2px">
-          <p class="t24 w7">Visits</p>
-          <p class="t11 w4 mut">Your schedule, built from each family's due dates</p>
-        </div>
-        <div role="tablist" aria-label="Visit period" class="row st card" style="border-radius:999px;box-shadow:inset 0 0 0 1px #9DB5F5;overflow:hidden">
-          <sc-for list="{{ vtabs }}" as="t">
-            <button type="button" role="tab" aria-selected="{{ t.sel }}" onClick="{{ t.go }}" class="row f1 t12 w6 nw" style="height:44px;justify-content:center;background:{{ t.bg }};color:{{ t.fg }}">{{ t.label }}</button>
-          </sc-for>
-        </div>
-        <button type="button" class="row st lift" onClick="{{ goNewHouse }}" style="gap:12px;padding:14px;border-radius:20px;background:#DCE6FF">
-          <svg width="44" height="44" viewBox="0 0 44 44" fill="none" aria-hidden="true" style="flex-shrink:0"><rect width="44" height="44" rx="14" fill="#3B6BE0"></rect><path d="M13.75 20.625L22 13.75L30.25 20.625V29.3333C30.25 29.5764 30.1534 29.8096 29.9815 29.9815C29.8096 30.1534 29.5764 30.25 29.3333 30.25H14.6667C14.4236 30.25 14.1904 30.1534 14.0185 29.9815C13.8466 29.8096 13.75 29.5764 13.75 29.3333V20.625Z" stroke-width="1.83333" stroke-linecap="round" stroke-linejoin="round" stroke="white"></path><path d="M22.0003 20.1667V26.5833M18.792 23.375H25.2087" stroke-width="1.83333" stroke-linecap="round" stroke-linejoin="round" stroke="white"></path></svg>
-          <span class="col f1">
-            <span class="t14 w6 nw" style="color:#13286E">New household</span>
-            <span class="t11 w4 nw" style="color:#13286E">Register a family just by talking</span>
-          </span>
-          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true" style="flex-shrink:0"><path d="M7.5 15L12.5 10L7.5 5" stroke-width="1.66667" stroke-linecap="round" stroke-linejoin="round" stroke="#13286E"></path></svg>
-        </button>
-        <sc-for list="{{ visitRows }}" as="r">
-          <button type="button" class="row st card lift rise" onClick="{{ r.open }}" style="gap:12px;padding:12px 14px;border-radius:18px">
-            <span style="width:8px;height:40px;border-radius:4px;background:{{ r.bar }};flex-shrink:0"></span>
-            <span class="col f1">
-              <span class="t14 w6 nw">{{ r.person }}</span>
-              <span class="t11 w4 mut nw">{{ r.detail }}</span>
-              <span class="t11 w6 nw" style="color:#1B3FA8">{{ r.when }}</span>
-            </span>
-            <span class="t11 w6 nw" style="padding:4px 10px;border-radius:999px;background:{{ r.pillBg }};color:{{ r.pillFg }}">{{ r.status }}</span>
+    <!-- ===================== NEW HOUSEHOLD · profile by voice ===================== -->
+    <sc-if value="{{ isNewHouse }}">
+      <div data-key="newhouse" class="screen col">
+        <div style="position:relative;width:390px;height:245px;background:#1B3FA8;border-radius:0 0 28px 28px">
+          <button type="button" aria-label="Back" onClick="{{ backNH }}" class="row" style="position:absolute;left:18px;top:64px;width:40px;height:40px;border-radius:20px;background:rgba(255,255,255,0.18);justify-content:center"><svg width="22" height="22"><use href="#i-back-w"></use></svg></button>
+          <div class="sw" role="group" aria-label="Listening mode" style="position:absolute;left:209px;top:64px">
+            <button type="button" onClick="{{ modeSw.toLive }}" aria-pressed="{{ modeSw.live }}" style="width:75px;background:{{ modeSw.liveBg }};color:{{ modeSw.liveFg }}">Live</button>
+            <button type="button" onClick="{{ modeSw.toDemo }}" aria-pressed="{{ modeSw.demo }}" style="width:74px;background:{{ modeSw.demoBg }};color:{{ modeSw.demoFg }}">Demo</button>
+          </div>
+          <p class="t24 w6 nw" style="position:absolute;left:18px;top:122px;color:#FFFFFF">Tell Saathi about the family</p>
+          <p class="t11 w4 nw" style="position:absolute;left:21px;top:155px;color:#FFFFFF">Saathi builds the profile as you talk.</p>
+          <button type="button" onClick="{{ nh.toggleMic }}" aria-label="Microphone on or off" class="row" style="position:absolute;left:98px;top:186px;height:30px;gap:4px">
+            <sc-for list="{{ nh.wave }}" as="b"><span class="bar" style="width:4px;height:{{ b.h }}px;border-radius:2px;background:{{ b.c }}"></span></sc-for>
           </button>
-        </sc-for>
+          <span class="t12 w5 nw" style="position:absolute;left:330px;top:193px;color:#FFFFFF">{{ nh.timer }}</span>
+          <p class="t11 w5 nw" style="position:absolute;left:21px;top:222px;color:#FFD1CE">{{ nh.status }}</p>
+        </div>
+        <div class="col" style="padding:28px 16px 0;gap:10px;width:390px">
+          <div class="card col" style="width:358px;padding:14px 16px 14px;gap:4px">
+            <div class="row st" style="justify-content:space-between;margin-bottom:8px"><span class="t14 w6 ink">Draft profile</span><span class="t11 w6 blu">{{ nh.count }}</span></div>
+            <div class="row st" style="justify-content:space-between"><span class="t11 w4 mut">Head of family</span><span class="t11 w6" style="color:{{ nh.headFg }}">{{ nh.head }}</span></div>
+            <div class="row st" style="justify-content:space-between"><span class="t11 w4 mut">Address</span><span class="t11 w6" style="color:{{ nh.addrFg }}">{{ nh.addr }}</span></div>
+            <div class="row st" style="justify-content:space-between"><span class="t11 w4 mut">ABHA</span><span class="t11 w6" style="color:{{ nh.abhaFg }}">{{ nh.abha }}</span></div>
+            <sc-if value="{{ nh.hasMembers }}">
+              <div class="col st" style="gap:8px;margin-top:14px">
+                <sc-for list="{{ nh.members }}" as="m">
+                  <div class="row st rise" style="gap:10px">
+                    <span class="ini" style="width:32px;height:32px;background:#FFEBC7;color:#6B4A00">{{ m.ini }}</span>
+                    <span class="col f1"><span class="t12 w6 ink nw">{{ m.name }}</span><span class="t11 w4 mut nw">{{ m.meta }}</span></span>
+                    <span class="pill">{{ m.tag }}</span>
+                  </div>
+                </sc-for>
+              </div>
+            </sc-if>
+          </div>
+          <sc-if value="{{ nh.hasAsk }}">
+            <div class="col rise" style="width:358px;padding:12px 14px;border-radius:18px;background:#FFFFFF;box-shadow:inset 0 0 0 1px #9DB5F5;gap:4px">
+              <span class="t12 w6 blu">Ask before you leave</span>
+              <span class="t13 w4 ink">{{ nh.ask }}</span>
+            </div>
+          </sc-if>
+        </div>
+        <div data-stick="bottom" class="scr fade-top col" style="flex:1 1 0;min-height:0;width:390px;padding:30px 16px 84px;gap:6px">
+          <sc-if value="{{ nh.empty }}"><p class="t13 w4 mut" style="padding:10px 16px">{{ nh.emptyText }}</p></sc-if>
+          <sc-for list="{{ nh.lines }}" as="l">
+            <div class="col st rise" style="align-items:{{ l.align }};gap:4px;margin-bottom:6px">
+              <span class="t11 w6 mut" style="padding:0 2px">{{ l.who }}</span>
+              <button type="button" onClick="{{ l.flip }}" class="bub" style="background:{{ l.bg }};color:{{ l.fg }};white-space:pre-line;max-width:278px">{{ l.text }}</button>
+            </div>
+          </sc-for>
+          <sc-if value="{{ nh.hasInterim }}">
+            <div class="col st" style="align-items:{{ nh.interim.align }};gap:4px;opacity:0.8">
+              <span class="t11 w6 mut" style="padding:0 2px">{{ nh.interimWho }}</span>
+              <span class="bub" style="background:{{ nh.interim.bg }};color:{{ nh.interim.fg }}">{{ nh.interim.text }}</span>
+            </div>
+          </sc-if>
+        </div>
+        <div class="actbar"><button type="button" onClick="{{ createProfile }}" class="btn" style="background:#1B3FA8">Create profile</button></div>
       </div>
     </sc-if>
 
-    <!-- ===================== 03 NEW HOUSEHOLD ===================== -->
-    <sc-if value="{{ isNewHouse }}">
-      <div data-key="newhouse" class="screen scr col" style="position:absolute;inset:0;gap:12px;padding:0 0 16px">
-        <div class="col st" style="gap:12px;padding:22px 18px 18px;background:#1B3FA8;border-radius:0 0 28px 28px;color:#FFFFFF">
-          <div class="row st" style="justify-content:space-between">
-            <button type="button" aria-label="Back to visits" onClick="{{ goBack }}" class="row" style="width:40px;height:40px;border-radius:999px;background:rgba(255,255,255,0.18);justify-content:center">
-              <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M12.5 15L7.5 10L12.5 5" stroke-width="1.66667" stroke-linecap="round" stroke-linejoin="round" stroke="white"></path></svg>
-            </button>
-            <span class="row" style="gap:8px">
-              <span class="blink" style="width:10px;height:10px;border-radius:50%;background:{{ nhDot }}"></span>
-              <span class="t12 w6 nw">{{ nhStatus }}</span>
-            </span>
-          </div>
-          <p class="t24 w7 st">Tell Saathi about the family</p>
-          <p class="t11 w4 st">Name, place, who lives here. Saathi builds the profile as you talk.</p>
-        </div>
-        <div class="col st" style="gap:10px;padding:0 16px">
-          <sc-for list="{{ nhShown }}" as="m">
-            <div class="col st rise" style="align-items:flex-end;gap:4px">
-              <p class="t11 w6 mut nw">Sunita</p>
-              <div class="bub" style="background:#3B6BE0"><p class="t13 w4" style="width:244px;color:#FFFFFF">{{ m.text }}</p></div>
+    <!-- ===================== PROFILE CREATED ===================== -->
+    <sc-if value="{{ isProfile }}">
+      <div data-key="profile" class="screen scr col" style="align-items:center;padding:82px 16px 0">
+        <img class="pop" src="img/family.webp" alt="" width="269" height="213">
+        <p class="t24 w7 nw" style="margin-top:5px;color:rgba(27,31,59,0.91)">{{ prof.title }}</p>
+        <p class="t11 w4 mut nw" style="margin-top:7px">{{ prof.sub }}</p>
+        <div class="card col" style="width:358px;margin-top:12px;padding:14px 16px 12px;gap:10px">
+          <sc-for list="{{ prof.list }}" as="m">
+            <div class="row st" style="gap:12px;min-height:50px">
+              <span class="ini" style="width:32px;height:32px;background:#FFEBC7;color:#6B4A00">{{ m.ini }}</span>
+              <span class="col f1" style="gap:3px"><span class="t12 w6 ink">{{ m.title }}</span><span class="t11 w4 mut">{{ m.line }}</span></span>
+              <button type="button" onClick="{{ m.edit }}" aria-label="Edit" class="row" style="width:32px;height:32px;justify-content:center"><svg width="24" height="24"><use href="#i-pencil"></use></svg></button>
             </div>
           </sc-for>
         </div>
-        <div class="col st" style="gap:10px;padding:0 16px">
-          <div class="col st card" style="gap:8px;padding:14px 16px;border-radius:20px">
-            <div class="row st" style="justify-content:space-between">
-              <p class="t14 w6 nw">Draft profile</p>
-              <p class="t11 w6 nw" style="color:#1B3FA8">{{ nhCount }}</p>
+        <div class="card row" style="width:358px;height:63px;margin-top:12px;padding:0 13px 0 19px;gap:10px">
+          <span class="t12 w5 ink f1" style="max-width:200px">Information Verified with Official Documents</span>
+          <button type="button" onClick="{{ prof.yes }}" aria-label="Verified" class="row" style="width:32px;height:32px;border-radius:16px;background:{{ prof.okBg }};justify-content:center"><svg width="20" height="20" style="color:{{ prof.okFg }}"><use href="#i-check-n"></use></svg></button>
+          <button type="button" onClick="{{ prof.no }}" aria-label="Not verified" class="row" style="width:32px;height:32px;border-radius:16px;background:{{ prof.noBg }};justify-content:center"><svg width="20" height="20"><use href="#i-x"></use></svg></button>
+        </div>
+        <p class="t12 w6 mut st" style="margin-top:13px;padding-left:1px">Registered in</p>
+        <div class="row st" style="flex-wrap:wrap;gap:6px 8px;margin-top:7px">
+          <sc-for list="{{ prof.registered }}" as="c"><span class="chip8">{{ c.t }} <svg width="14" height="14"><use href="#i-check"></use></svg></span></sc-for>
+        </div>
+        <div class="actbar" style="position:sticky;bottom:0;width:390px;margin:24px -16px 0;flex-shrink:0"><button type="button" onClick="{{ startNewHH }}" class="btn" style="width:350px;background:#1B3FA8">Start Listening</button></div>
+      </div>
+    </sc-if>
+
+    <!-- ===================== BEFORE THE VISIT ===================== -->
+    <sc-if value="{{ isBrief }}">
+      <div data-key="brief" class="screen scr">
+        <div style="position:relative;width:390px;height:189px;background:#DCE6FF;border-radius:0 0 28px 28px">
+          <button type="button" aria-label="Back" onClick="{{ backBrief }}" class="row" style="position:absolute;left:12px;top:48px;width:36px;height:36px;justify-content:center"><svg width="24" height="24"><use href="#i-back"></use></svg></button>
+          <div class="sw" role="group" aria-label="Listening mode" style="position:absolute;left:216px;top:47px">
+            <button type="button" onClick="{{ modeSw.toLive }}" aria-pressed="{{ modeSw.live }}" style="width:75px;background:{{ modeSw.liveBg }};color:{{ modeSw.liveFg }}">Live</button>
+            <button type="button" onClick="{{ modeSw.toDemo }}" aria-pressed="{{ modeSw.demo }}" style="width:74px;background:{{ modeSw.demoBg }};color:{{ modeSw.demoFg }}">Demo</button>
+          </div>
+          <span class="row" style="position:absolute;left:18px;top:111px;width:58px;height:58px;border-radius:29px;background:#2852A2;justify-content:center"><svg width="30" height="30"><use href="#i-person-w"></use></svg></span>
+          <span class="t12 w4 nw nav" style="position:absolute;left:90px;top:106px">{{ brief.kind }}</span>
+          <span class="t24 w6 ink nw" style="position:absolute;left:90px;top:122px">{{ brief.name }}</span>
+          <span class="t11 w4 mut nw" style="position:absolute;left:90px;top:153px">{{ brief.detail }}</span>
+        </div>
+        <div class="col" style="padding:14px 18px 90px;gap:0">
+          <button type="button" onClick="{{ brief.directions }}" class="vrow">
+            <span class="avatar"><svg width="22" height="22"><use href="#i-nav"></use></svg></span>
+            <span class="t14 w6 ink nw f1">Directions to {{ brief.home }}</span>
+            <svg width="24" height="24"><use href="#i-chev"></use></svg>
+          </button>
+          <div class="row st" style="justify-content:space-between;margin-top:16px;padding-left:4px">
+            <span class="t16 w6 nw" style="color:#2E3245;line-height:16px">Summary of last visit</span>
+            <span class="t12 w5 nw row" style="height:22px;padding:0 11px;border-radius:12px;background:#CEDAF7;color:#13286E">{{ brief.lastDate }}</span>
+          </div>
+          <div class="card col" style="width:354px;margin-top:12px;padding:19px 16px 19px 17px;gap:16px">
+            <p class="t13 w4 ink" style="white-space:pre-line">{{ brief.notes }}</p>
+            <div class="col st" style="padding:10px 12px;border-radius:14px;background:#DCE6FF;gap:2px">
+              <span class="t11 w5 blu">You should</span>
+              <span class="t14 w6 nav">{{ brief.decided }}</span>
             </div>
-            <sc-for list="{{ nhFields }}" as="f">
-              <div class="row st" style="justify-content:space-between">
-                <p class="t11 w4 mut nw">{{ f.k }}</p>
-                <p class="t11 w6 nw" style="color:{{ f.fg }}">{{ f.v }}</p>
-              </div>
-            </sc-for>
-            <sc-for list="{{ nhMembers }}" as="mb">
-              <div class="row st pop" style="gap:10px">
-                <span class="row t11 w7" style="width:32px;height:32px;border-radius:999px;background:{{ mb.bg }};color:{{ mb.fg }};justify-content:center;flex-shrink:0">{{ mb.ini }}</span>
-                <span class="col f1">
-                  <span class="t12 w6 nw">{{ mb.name }}</span>
-                  <span class="t11 w4 mut nw">{{ mb.meta }}</span>
-                </span>
-                <span class="t11 w6 nw" style="padding:4px 10px;border-radius:999px;background:{{ mb.bg }};color:{{ mb.fg }}">{{ mb.tag }}</span>
+          </div>
+          <p class="t16 w6" style="margin-top:16px;padding-left:4px;color:#2E3245;line-height:16px">Aaj kis liye aaye hain?</p>
+          <div class="card col" style="width:354px;margin-top:12px;padding:15px 0 13px">
+            <sc-for list="{{ brief.members }}" as="m">
+              <div class="row st" style="height:55px;padding:0 19px 0 16px;gap:10px">
+                <button type="button" onClick="{{ m.open }}" class="row f1" style="gap:10px;height:44px">
+                  <span class="ini" style="width:32px;height:32px;background:#FFE3E0;color:#8C2F39">{{ m.ini }}</span>
+                  <span class="t12 w6 ink nw">{{ m.name }}</span>
+                </button>
+                <button type="button" onClick="{{ m.toggle }}" aria-pressed="{{ m.on }}" aria-label="Visit {{ m.name }}" class="row" style="width:28px;height:28px;border-radius:14px;background:{{ m.boxBg }};box-shadow:inset 0 0 0 1px {{ m.boxBorder }};justify-content:center">
+                  <sc-if value="{{ m.on }}"><svg width="18" height="18"><use href="#i-check-w"></use></svg></sc-if>
+                </button>
               </div>
             </sc-for>
           </div>
-          <sc-if value="{{ nhHasAsk }}">
-            <div class="col st card rise" style="gap:4px;padding:12px 14px;border-radius:18px;box-shadow:inset 0 0 0 1px #9DB5F5">
-              <p class="t12 w6 nw" style="color:#1B3FA8">Ask before you leave</p>
-              <p class="t13 w4 st">Sita's last period date, to fix her due date</p>
+          <div class="card row" style="width:354px;height:64px;margin-top:18px;padding:0 16px;gap:10px">
+            <span class="col f1"><span class="t14 w6 ink">Family agreed to listening</span><span class="t11 w4 mut">Audio stays on this phone</span></span>
+            <button type="button" role="switch" aria-checked="{{ brief.consent }}" aria-label="Family agreed to listening" onClick="{{ brief.toggleConsent }}" style="position:relative;width:52px;height:32px;border-radius:16px;background:{{ brief.consentBg }}">
+              <span class="knob" style="position:absolute;top:4px;left:{{ brief.knobX }};width:24px;height:24px;border-radius:12px;background:#FFFFFF;box-shadow:0 1px 3px rgba(27,31,59,0.2)"></span>
+            </button>
+          </div>
+        </div>
+        <div class="actbar clear" style="position:sticky;top:auto;bottom:0;background:#F7F9FF;height:72px;padding-top:8px">
+          <button type="button" onClick="{{ brief.start }}" class="btn" style="background:{{ brief.startBg }}"><svg width="22" height="22"><use href="#i-mic-w"></use></svg>Start listening</button>
+        </div>
+      </div>
+    </sc-if>
+
+    <!-- ===================== VISIT TRANSCRIPTION ===================== -->
+    <sc-if value="{{ isLive }}">
+      <div data-key="live" class="screen col">
+        <div style="position:relative;width:390px;height:160px;background:#1B3FA8;border-radius:0 0 16px 16px;flex-shrink:0">
+          <button type="button" aria-label="Back to Before the visit" onClick="{{ live.back }}" class="row" style="position:absolute;left:10px;top:40px;width:30px;height:30px;justify-content:center"><svg width="22" height="22"><use href="#i-back-w"></use></svg></button>
+          <span class="blink" style="position:absolute;left:18px;top:81px;width:10px;height:10px;border-radius:5px;background:{{ live.dot }}"></span>
+          <span class="t12 w6 nw" style="position:absolute;left:36px;top:78px;color:#FFFFFF">{{ live.title }}</span>
+          <span class="t12 w5 nw" style="position:absolute;right:19px;top:78px;color:#FFFFFF">{{ live.timer }}</span>
+          <div class="row" style="position:absolute;left:101px;top:109px;height:24px;gap:4px">
+            <sc-for list="{{ live.wave }}" as="b"><span class="bar" style="width:4px;height:{{ b.h }}px;border-radius:2px;background:{{ b.c }}"></span></sc-for>
+          </div>
+        </div>
+        <div class="card col" style="margin:23px 16px 0;width:358px;padding:10px 14px 12px;border-radius:18px;flex-shrink:0">
+          <div class="row st" style="justify-content:space-between;margin-bottom:8px"><span class="t12 w6 ink">Visit checklist</span><span class="t11 w6 mut">{{ live.head }}</span></div>
+          <div style="display:grid;grid-template-columns:156px 156px;row-gap:6px">
+            <sc-for list="{{ live.checklist }}" as="c">
+              <span class="row" style="gap:6px">
+                <span class="row" style="width:16px;height:16px;border-radius:8px;background:{{ c.bg }};box-shadow:inset 0 0 0 1.5px {{ c.border }};justify-content:center;transition:background-color .3s ease">
+                  <sc-if value="{{ c.on }}"><svg width="12" height="12"><use href="#i-check-w"></use></svg></sc-if>
+                  <sc-if value="{{ c.asked }}"><span style="width:6px;height:6px;border-radius:3px;background:#3B6BE0"></span></sc-if>
+                </span>
+                <span class="t11 w4 ink nw">{{ c.k }}</span>
+              </span>
+            </sc-for>
+          </div>
+        </div>
+        <p class="t11 w6 mut" style="margin:26px 30px 9px">LIVE TRANSCRIPT</p>
+        <div data-stick="bottom" class="scr fade-top col" style="flex:1 1 0;min-height:0;width:390px;padding:24px 16px 96px;gap:4px;background:linear-gradient(180deg,#EEF2FC 0%,rgba(238,242,252,0) 60px);border-radius:16px 16px 0 0">
+          <sc-if value="{{ live.empty }}"><p class="t13 w4 mut" style="padding:8px 6px">{{ live.emptyText }}</p></sc-if>
+          <sc-for list="{{ live.lines }}" as="l">
+            <div class="col st rise" style="align-items:{{ l.align }};gap:4px;margin-bottom:10px;opacity:{{ l.op }}">
+              <span class="t11 w6 mut" style="padding:0 2px">{{ l.who }}</span>
+              <button type="button" onClick="{{ l.flip }}" class="bub" style="background:{{ l.bg }};color:{{ l.fg }};box-shadow:{{ l.bdr }}">{{ l.text }}</button>
+              <sc-if value="{{ l.hasChips }}"><span class="row" style="gap:6px;flex-wrap:wrap;justify-content:{{ l.align }}"><sc-for list="{{ l.chips }}" as="c"><span class="mchip pop" style="background:{{ c.bg }};color:{{ c.fg }}">{{ c.t }}</span></sc-for></span></sc-if>
             </div>
+          </sc-for>
+        </div>
+        <div class="row" style="position:absolute;left:0;bottom:0;width:390px;height:96px;padding:0 16px 8px;gap:8px;background:linear-gradient(180deg,rgba(255,255,255,0) 0%,#FFFFFF 42%)">
+          <button type="button" onClick="{{ live.pause }}" aria-label="Pause or resume listening" class="row" style="width:56px;height:56px;border-radius:28px;background:#EEF2FC;justify-content:center">
+            <sc-if value="{{ live.paused }}"><svg width="22" height="22"><use href="#i-play"></use></svg></sc-if>
+            <sc-if value="{{ live.playingNow }}"><svg width="22" height="22"><use href="#i-pause"></use></svg></sc-if>
+          </button>
+          <button type="button" onClick="{{ live.finish }}" class="btn f1" style="width:auto;background:#1B3FA8">Finish · Check the form</button>
+        </div>
+      </div>
+    </sc-if>
+
+    <!-- ===================== FORMS ARE READY ===================== -->
+    <sc-if value="{{ isReview }}">
+      <div data-key="review" class="screen scr">
+        <div style="position:relative;width:390px;height:169px;background:#DCE6FF;border-radius:0 0 28px 28px">
+          <button type="button" onClick="{{ backToRec }}" class="row t16 w5 ink" style="position:absolute;left:17px;top:46px;height:40px;padding:0 18px 0 10px;border-radius:20px;background:#FFFFFF;gap:6px;line-height:21px"><svg width="22" height="22"><use href="#i-back"></use></svg>Back to Recording</button>
+          <span class="t24 w6 ink nw" style="position:absolute;left:24px;top:101px">Forms are ready</span>
+          <span class="t11 w4 mut nw" style="position:absolute;left:24px;top:131px">{{ brief.detail }}</span>
+        </div>
+        <div class="col" style="padding:17px 16px 90px;gap:9px">
+          <sc-for list="{{ forms }}" as="f">
+            <div class="card col" style="width:358px;padding:12px 11px 16px;gap:0">
+              <div class="col st" style="height:58px;padding:10px 12px;border-radius:14px;background:#6C90E8;gap:2px">
+                <span class="t11 w5 nw" style="color:#FFFFFF">{{ f.tag }}</span>
+                <span class="w7 nw" style="font-size:16px;line-height:20px;color:#FFFFFF">{{ f.name }}</span>
+              </div>
+              <div class="col st" style="padding:0 7px 0 6px;margin-top:11px">
+                <sc-for list="{{ f.fields }}" as="x">
+                  <div class="row st" style="min-height:65px;box-shadow:inset 0 -1px 0 #EEF2FC;gap:11px;padding-left:8px">
+                    <sc-if value="{{ x.warn }}"><span class="row" style="width:30px;height:30px;border-radius:15px;background:#FFF8EC;justify-content:center"><svg width="20" height="20"><use href="#i-warn"></use></svg></span></sc-if>
+                    <span class="col f1" style="gap:3px">
+                      <span class="t11 w4 mut">{{ x.label }}</span>
+                      <sc-if value="{{ x.notEditing }}"><span class="t14 w6" style="color:{{ x.fg }}">{{ x.val }}</span></sc-if>
+                      <sc-if value="{{ x.editing }}"><input type="text" data-edit="1" aria-label="New value for {{ x.label }}" placeholder="{{ x.val }} · type and press Enter" onEnter="{{ x.save }}" class="t14 w6" style="height:26px;width:240px;border-bottom:1.5px solid #3B6BE0"></sc-if>
+                    </span>
+                    <button type="button" onClick="{{ x.edit }}" aria-label="Edit {{ x.label }}" class="row" style="width:32px;height:32px;justify-content:center"><svg width="24" height="24"><use href="#i-pencil"></use></svg></button>
+                  </div>
+                </sc-for>
+              </div>
+              <p class="t13 w4 mut" style="margin:12px 7px 0 9px">{{ f.summary }}</p>
+              <div class="row st" style="margin:16px 6px 0;gap:3px">
+                <sc-for list="{{ f.chips }}" as="c"><span class="chip8" style="height:30px;padding:0 13px;gap:16px">{{ c.t }} <svg width="16" height="16"><use href="#i-check"></use></svg></span></sc-for>
+                <span class="f1"></span>
+                <span class="t13 w4 nw" style="color:#81849A">via E-Kavach</span>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+        <div class="actbar" style="position:sticky;bottom:0;box-shadow:inset 0 1px 0 #C9D3EE"><button type="button" onClick="{{ approve }}" class="btn" style="background:#3B6BE0">Approve</button></div>
+      </div>
+    </sc-if>
+
+    <!-- ===================== SAVED · pay for this visit ===================== -->
+    <sc-if value="{{ isSent }}">
+      <div data-key="sent" class="screen scr col" style="align-items:center;padding:0 16px 0">
+        <button type="button" aria-label="Back to Home" onClick="{{ goHome }}" class="row" style="align-self:flex-start;margin:44px 0 0 -6px;width:36px;height:36px;justify-content:center"><svg width="24" height="24"><use href="#i-back"></use></svg></button>
+        <img class="pop" src="img/done.webp" alt="" width="230" height="185" style="margin-top:-24px">
+        <p class="t24 w7 ink nw" style="margin-top:3px">Visit saved and shared</p>
+        <p class="t11 w4 mut nw" style="margin-top:4px">{{ sent.remind }}</p>
+        <div class="card col" style="width:358px;margin-top:12px;padding:13px 16px 13px;gap:18px">
+          <sc-for list="{{ sent.dests }}" as="d">
+            <div class="row st rise" style="gap:12px">
+              <span class="ini" style="width:34px;height:34px;background:{{ d.bg }};color:{{ d.fg }}">{{ d.mono }}</span>
+              <span class="col f1"><span class="t12 w6 ink nw">{{ d.name }}</span><span class="t11 w4 mut nw">{{ d.what }}</span></span>
+              <sc-if value="{{ d.ok }}"><svg width="20" height="20"><use href="#i-check"></use></svg></sc-if>
+              <sc-if value="{{ d.pending }}"><svg width="20" height="20" class="blink"><use href="#i-dots"></use></svg></sc-if>
+            </div>
+          </sc-for>
+        </div>
+        <div class="card col" style="width:358px;margin-top:12px;padding:13px 14px 16px;gap:9px">
+          <div class="row st" style="gap:12px">
+            <span class="row" style="width:34px;height:34px;border-radius:17px;background:#FFEBC7;justify-content:center"><svg width="22" height="22"><use href="#i-award"></use></svg></span>
+            <span class="col"><span class="t11 w6 mut">Pay for this visit ·</span><span class="t14 w6 ink nw">{{ sent.payHead }}</span></span>
+          </div>
+          <div class="col st" style="padding:12px 10px;border-radius:12px;background:#FFF8EC;gap:2px">
+            <span class="t12 w6 ink">{{ sent.payAct }}</span>
+            <span class="t11 w4 mut">{{ sent.payNote }}</span>
+          </div>
+          <button type="button" onClick="{{ goEarnings }}" class="t11 w6 blu" style="align-self:flex-end">Track in Earnings →</button>
+        </div>
+        <div class="actbar" style="position:sticky;bottom:0;width:390px;margin:24px -16px 0;flex-shrink:0"><button type="button" onClick="{{ goHome }}" class="btn" style="background:#1B3FA8">Done</button></div>
+      </div>
+    </sc-if>
+
+    <!-- ===================== ASK SAATHI ===================== -->
+    <sc-if value="{{ isAsk }}">
+      <div data-key="ask" class="screen col">
+        <div class="row" style="width:390px;height:118px;padding:42px 16px 0;background:#FFFFFF;box-shadow:inset 0 -1px 0 #C9D3EE;gap:12px;flex-shrink:0">
+          <svg width="38" height="38"><use href="#i-saathi"></use></svg>
+          <span class="col"><span class="t17 w6 ink nw">Ask Saathi</span><span class="t11 w4 mut nw">Answers from government guidelines · speaks Hindi</span></span>
+        </div>
+        <div data-stick="bottom" class="scr col" style="flex:1 1 0;min-height:0;width:390px;padding:12px 16px 20px;gap:4px">
+          <img src="img/ask.webp" alt="" width="358" height="269" style="margin-bottom:6px">
+          <sc-for list="{{ ask.chat }}" as="c">
+            <div class="col st rise" style="align-items:{{ c.align }};gap:4px;margin-bottom:10px">
+              <span class="t11 w6 mut">{{ c.who }}</span>
+              <div class="bub" style="position:relative;background:{{ c.bg }};color:{{ c.fg }};padding:9px 13px 10px">
+                {{ c.text }}
+                <sc-if value="{{ c.spk }}"><button type="button" onClick="{{ c.say }}" aria-label="Read the answer aloud" class="row" style="float:right;margin:4px -6px -4px 8px;width:19px;height:19px;border-radius:10px;background:{{ c.spkBg }};color:{{ c.spkFg }};justify-content:center"><svg width="13" height="13"><use href="#i-spk"></use></svg></button></sc-if>
+              </div>
+            </div>
+          </sc-for>
+          <sc-if value="{{ ask.hasNote }}"><p class="t11 w6" style="color:#8C2F39">{{ ask.note }}</p></sc-if>
+        </div>
+        <div class="row" style="width:390px;height:60px;padding:6px 16px;background:#FFFFFF;gap:8px;flex-shrink:0">
+          <sc-if value="{{ ask.idle }}">
+            <input type="text" aria-label="Type your question" placeholder="Type or speak your question" onEnter="{{ ask.send }}" class="f1 t13 w4" style="height:48px;padding:0 16px;border-radius:24px;background:#F7F9FF">
+            <button type="button" onClick="{{ ask.mic }}" aria-label="Speak your question" class="row" style="width:48px;height:48px;border-radius:24px;background:#3B6BE0;justify-content:center"><svg width="22" height="22"><use href="#i-mic-w"></use></svg></button>
+          </sc-if>
+          <sc-if value="{{ ask.listening }}">
+            <span class="row f1" style="height:48px;padding:0 16px;border-radius:24px;background:#F7F9FF;gap:3px;justify-content:center">
+              <sc-for list="{{ ask.wave }}" as="b"><span class="bar" style="width:3px;height:{{ b.h }}px;border-radius:2px;background:{{ b.c }}"></span></sc-for>
+            </span>
+            <button type="button" onClick="{{ ask.mic }}" aria-label="Stop listening" class="row" style="width:48px;height:48px;border-radius:24px;background:#3B6BE0;justify-content:center"><span style="width:16px;height:16px;border-radius:3px;background:#FFFFFF"></span></button>
           </sc-if>
         </div>
       </div>
     </sc-if>
 
-    <!-- ===================== 04 PROFILE CREATED ===================== -->
-    <sc-if value="{{ isProfile }}">
-      <div data-key="profile" class="screen scr col" style="position:absolute;inset:0;gap:12px;padding:20px 16px 16px">
-        <div class="col st" style="align-items:center;gap:6px;padding-top:20px">
-          <img class="pop" src="img/family.webp" alt="ASHA worker registering a family on her phone" style="width:269.4px;height:212.8px;object-fit:contain;display:block">
-          <p class="t24 w7 nw" style="text-align:center">Pandey family added</p>
-          <p class="t11 w4 mut nw" style="text-align:center">HH-0187 · Ward 4, behind the temple · 5 members</p>
+    <!-- ===================== EARNINGS ===================== -->
+    <sc-if value="{{ isEarnings }}">
+      <div data-key="earnings" class="screen scr col" style="padding:66px 16px 24px">
+        <p class="t24 w7 ink nw">Earnings</p>
+        <p class="t11 w4 mut nw" style="margin-top:2px">What you have earned, and what still needs approval</p>
+        <div class="row" role="tablist" style="margin-top:12px;width:358px;height:44px;border-radius:22px;background:#FFFFFF">
+          <sc-for list="{{ earn.tabs }}" as="t">
+            <button type="button" role="tab" onClick="{{ t.go }}" class="t12 w6 nw" style="width:119px;height:44px;border-radius:50px;background:{{ t.bg }};color:{{ t.fg }};text-align:center">{{ t.label }}</button>
+          </sc-for>
         </div>
-        <div class="col st card" style="padding:4px 16px;border-radius:20px">
-          <sc-for list="{{ profileActions }}" as="pa">
-            <div class="row st rise" style="align-items:flex-start;gap:12px;padding:11px 0">
-              <span class="row t11 w7" style="width:32px;height:32px;border-radius:999px;background:{{ pa.bg }};color:{{ pa.fg }};justify-content:center;flex-shrink:0">{{ pa.ini }}</span>
-              <span class="col f1" style="gap:2px">
-                <span class="t12 w6 st">{{ pa.who }}</span>
-                <span class="t11 w4 mut st">{{ pa.action }}</span>
-              </span>
+        <div class="col" style="margin-top:12px;width:358px;height:158px;border-radius:24px;padding:16px 18px;background:linear-gradient(145deg,#3B6BE0,#2D54B2);box-shadow:0 10px 26px rgba(46,36,128,0.22);color:#FFFFFF">
+          <span class="t11 w5">{{ earn.heroLabel }}</span>
+          <span class="w7" style="margin-top:10px;font-size:34px;line-height:36px">{{ earn.total }}</span>
+          <span class="row" style="margin-top:10px;width:322px;height:8px;border-radius:4px;background:#FFD1CE;overflow:hidden"><span style="width:{{ earn.apprW }}px;height:8px;background:#9DB5F5;transition:width .5s ease"></span></span>
+          <div class="row" style="margin-top:14px;width:322px">
+            <span class="col" style="width:165px"><span class="row t11 w4" style="gap:6px"><span style="width:8px;height:8px;border-radius:4px;background:#9DB5F5"></span>Approved</span><span class="t14 w6">{{ earn.approved }}</span></span>
+            <span class="col"><span class="row t11 w4" style="gap:6px"><span style="width:8px;height:8px;border-radius:4px;background:#FFD1CE"></span>Waiting</span><span class="t14 w6">{{ earn.waiting }}</span></span>
+          </div>
+        </div>
+        <div class="row" style="margin-top:12px;width:358px;height:58px;border-radius:18px;background:#FFFFFF;padding:0 14px;gap:12px">
+          <span class="row" style="width:34px;height:34px;border-radius:12px;background:#DCE6FF;justify-content:center"><svg width="20" height="20"><use href="#i-cal"></use></svg></span>
+          <span class="col"><span class="t12 w6 ink">Next payment</span><span class="t11 w4 mut nw">{{ earn.next }}</span></span>
+        </div>
+        <div class="row st" style="margin-top:24px;justify-content:space-between"><span class="t17 w6 ink">Waiting for approval</span><span class="t11 w6 nw" style="color:#6B4A00">{{ earn.waitHead }}</span></div>
+        <div class="col" style="margin-top:12px;gap:12px">
+          <sc-for list="{{ earn.waitList }}" as="e">
+            <div class="card row" style="width:358px;min-height:83px;padding:12px 14px;gap:13px;align-items:flex-start">
+              <span class="ini" style="width:32px;height:32px;margin-top:2px;background:#FFEBC7;color:#6B4A00;font-size:12px">{{ e.ini }}</span>
+              <span class="col f1" style="gap:2px"><span class="t14 w6 ink">{{ e.who }}</span><span class="t11 w4 mut" style="line-height:14px">{{ e.desc }}</span></span>
+              <span class="t14 w7 ink nw" style="margin-top:8px">{{ e.amt }}</span>
             </div>
           </sc-for>
         </div>
-        <p class="t12 w6 mut nw">Created in</p>
-        <div class="row st" style="flex-wrap:wrap;gap:6px">
-          <sc-for list="{{ createdIn }}" as="c">
-            <span class="t11 w5 nw card pop" style="padding:6px 10px;border-radius:8px;box-shadow:inset 0 0 0 1px #C9D3EE">{{ c.t }}</span>
+        <p class="t17 w6 ink" style="margin-top:28px">In progress</p>
+        <div class="col" style="margin-top:12px;gap:12px">
+          <sc-for list="{{ earn.building }}" as="e">
+            <div class="card row" style="width:358px;padding:12px 18px;gap:10px;align-items:flex-start">
+              <span class="ini" style="width:32px;height:32px;background:#DCE6FF;color:#1B1F3B;font-size:12px">{{ e.ini }}</span>
+              <span class="col f1" style="gap:2px"><span class="t14 w6 ink">{{ e.who }}</span><span class="t11 w4 mut">{{ e.what }}</span><span class="t11 w4 mut">{{ e.note }}</span></span>
+            </div>
           </sc-for>
         </div>
-      </div>
-    </sc-if>
-
-    <!-- ===================== 05 BEFORE THE VISIT ===================== -->
-    <sc-if value="{{ isBrief }}">
-      <div data-key="brief" class="screen scr col" style="position:absolute;inset:0;gap:12px;padding:0 0 16px">
-        <div class="col st" style="gap:14px;padding:22px 18px 18px;background:{{ v.soft }};border-radius:0 0 28px 28px">
-          <button type="button" aria-label="Back to visits" onClick="{{ goBack }}" class="row card" style="width:40px;height:40px;border-radius:999px;justify-content:center">
-            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M12.5 15L7.5 10L12.5 5" stroke-width="1.66667" stroke-linecap="round" stroke-linejoin="round" stroke="#1B1F3B"></path></svg>
-          </button>
-          <div class="row st" style="gap:14px">
-            <span class="row card pop" style="width:58px;height:58px;border-radius:18px;justify-content:center;color:{{ v.accent }};flex-shrink:0">
-              <sc-if value="{{ v.isNB }}"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7" r="3.2"></circle><path d="M6 21c0-5 2.7-8.5 6-8.5s6 3.5 6 8.5z"></path><path d="M9.5 16c1.5 1 3.5 1 5 0"></path></svg></sc-if>
-              <sc-if value="{{ v.isPG }}"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 4.5C13.5 5.88 12.38 7 11 7C9.62 7 8.5 5.88 8.5 4.5C8.5 3.12 9.62 2 11 2C12.38 2 13.5 3.12 13.5 4.5Z"></path><path d="M9.5 9C8.3 12 8.3 15.5 9.5 18V22H13.5V18.8C16.3 18.3 17.8 16.2 17.3 14.2C16.8 12.1 15 11.5 13.5 11.8V9H9.5Z"></path></svg></sc-if>
-              <sc-if value="{{ v.isNCD }}"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 8.6a5 5 0 0 0-8.8-3.2A5 5 0 0 0 3.2 8.6c0 5.4 8.8 11.4 8.8 11.4s8.8-6 8.8-11.4z"></path><path d="M6.5 12h2.5l1.5-3 3 6 1.5-3h2.5"></path></svg></sc-if>
-              <sc-if value="{{ v.isTB }}"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.5 3.5a5 5 0 0 1 7 7l-7 7a5 5 0 0 1-7-7z"></path><path d="M7 10l7 7"></path></svg></sc-if>
-            </span>
-            <span class="col f1" style="gap:2px">
-              <span class="t12 w6 nw" style="color:{{ v.accent }}">{{ v.typeLabel }}</span>
-              <span class="t24 w7 nw">{{ v.person }}</span>
-              <span class="t11 w4 mut nw">{{ v.detail }}</span>
-            </span>
-          </div>
-        </div>
-        <div class="col st" style="gap:12px;padding:0 18px">
-          <div class="col st card rise" style="gap:8px;padding:14px 16px;border-radius:20px">
-            <p class="t12 w6 mut nw">Last visit · {{ v.lastWhen }}</p>
-            <sc-for list="{{ lastNotes }}" as="n">
-              <p class="t13 w4 st">{{ n.t }}</p>
-            </sc-for>
-            <div class="col st" style="gap:2px;padding:10px 12px;border-radius:14px;background:#DCE6FF">
-              <p class="t11 w6 nw" style="color:#1B3FA8">You decided to</p>
-              <p class="t14 w6 st" style="color:#13286E">{{ v.decided }}</p>
-            </div>
-          </div>
-          <div class="col st card rise" style="gap:10px;padding:14px 16px;border-radius:20px;animation-delay:.05s">
-            <p class="t12 w6 mut nw">Today's checklist · {{ itemCount }} items</p>
-            <div class="row st" style="flex-wrap:wrap;gap:6px">
-              <sc-for list="{{ todayChips }}" as="c">
-                <span class="t11 w5 nw card" style="padding:6px 12px;border-radius:8px;box-shadow:inset 0 0 0 1px #C9D3EE">{{ c.t }}</span>
-              </sc-for>
-            </div>
-          </div>
-          <div class="col st card rise" style="gap:8px;padding:14px 16px;border-radius:20px;animation-delay:.08s">
-            <p class="t12 w6 mut nw">How Saathi listens</p>
-            <div role="tablist" aria-label="Listening mode" class="row st" style="border-radius:999px;box-shadow:inset 0 0 0 1px #9DB5F5;overflow:hidden">
-              <sc-for list="{{ modes }}" as="md">
-                <button type="button" role="tab" aria-selected="{{ md.sel }}" onClick="{{ md.go }}" class="row f1 t12 w6 nw" style="height:40px;justify-content:center;background:{{ md.bg }};color:{{ md.fg }}">{{ md.label }}</button>
-              </sc-for>
-            </div>
-            <p class="t11 w4 mut st">{{ modeNote }}</p>
-          </div>
-          <button type="button" role="switch" aria-checked="{{ consentAria }}" onClick="{{ toggleConsent }}" class="row st card rise" style="gap:12px;padding:14px 16px;border-radius:20px;animation-delay:.1s">
-            <span class="col f1">
-              <span class="t14 w6 nw">Family agreed to listening</span>
-              <span class="t11 w4 mut nw">Audio stays on this phone</span>
-            </span>
-            <span class="row" style="width:52px;height:32px;border-radius:999px;background:{{ consent.track }};justify-content:{{ consent.justify }};padding:4px;flex-shrink:0;transition:background-color .25s ease">
-              <span style="width:24px;height:24px;border-radius:50%;background:#FFFFFF;box-shadow:0 1px 3px rgba(27,31,59,0.2)"></span>
-            </span>
-          </button>
-        </div>
-      </div>
-    </sc-if>
-
-    <!-- ===================== 06–08 DURING THE VISIT ===================== -->
-    <sc-if value="{{ isLive }}">
-      <div data-key="live" class="screen col" style="position:absolute;inset:0;gap:10px;padding:0 0 16px">
-        <div class="col st" style="gap:10px;padding:20px 18px 16px;background:#1B3FA8;border-radius:0 0 28px 28px;color:#FFFFFF">
-          <div class="row st" style="justify-content:space-between">
-            <span class="row" style="gap:8px">
-              <span class="blink" style="width:10px;height:10px;border-radius:50%;background:{{ rec.dot }}"></span>
-              <span class="t12 w6 nw">{{ rec.label }}</span>
-            </span>
-            <span class="t12 w5 nw">{{ timer }}</span>
-          </div>
-          <div class="row st" style="height:30px;justify-content:center;gap:4px" aria-hidden="true">
-            <sc-for list="{{ wave }}" as="b">
-              <span class="bar" style="width:4px;height:{{ b.h }}px;border-radius:2px;background:{{ b.c }}"></span>
-            </sc-for>
-          </div>
-          <div class="row st" style="justify-content:space-between">
-            <span class="t11 nw" style="color:{{ speakFg }};font-weight:{{ speakW }}">{{ speaking }}</span>
-            <span class="t11 w6 nw">{{ capLabel }}</span>
-          </div>
-          <div class="st" style="height:6px;border-radius:3px;background:rgba(255,255,255,0.25);overflow:hidden">
-            <div class="fill" style="width:{{ capW }}px;height:6px;border-radius:3px;background:#FFFFFF"></div>
-          </div>
-        </div>
-        <div class="col st" style="gap:10px;padding:0 16px">
-          <div class="col st card" style="gap:6px;padding:10px 14px;border-radius:18px;box-shadow:inset 0 0 0 1px #9DB5F5">
-            <div class="row st" style="justify-content:space-between">
-              <p class="t12 w6 nw" style="color:#1B3FA8">{{ askHead }}</p>
-              <p class="t11 w4 mut nw">Updates as you talk</p>
-            </div>
-            <div class="st" style="height:86px;overflow:hidden;position:relative">
-              <div class="col tick" style="gap:6px;width:100%;transform:translateY({{ tickerY }}px)">
-                <sc-for list="{{ ticker }}" as="tk">
-                  <div class="row st" style="height:40px;gap:10px;opacity:{{ tk.op }};transition:opacity .4s ease">
-                    <span class="row dot" style="width:22px;height:22px;border-radius:11px;background:{{ tk.dotBg }};box-shadow:inset 0 0 0 1.5px {{ tk.dotBorder }};justify-content:center;flex-shrink:0">
-                      <sc-if value="{{ tk.done }}"><svg class="pop" width="13" height="13" viewBox="0 0 13 13" fill="none" aria-hidden="true"><path d="M10.0833 3.02499L4.53743 8.57083L2.0166 6.04999" stroke-width="2.01667" stroke-linecap="round" stroke-linejoin="round" stroke="white"></path></svg></sc-if>
-                      <sc-if value="{{ tk.asked }}"><span class="blink" style="width:8px;height:8px;border-radius:4px;background:#3B6BE0"></span></sc-if>
-                    </span>
-                    <p class="t13 f1" style="font-weight:{{ tk.w }};color:{{ tk.fg }}">{{ tk.t }}</p>
-                  </div>
-                </sc-for>
-              </div>
-            </div>
-          </div>
-          <div class="col st card" style="gap:8px;padding:10px 14px;border-radius:18px">
-            <div class="row st" style="justify-content:space-between">
-              <p class="t12 w6 nw">Visit checklist</p>
-              <p class="t11 w6 nw" style="color:{{ checkHead.fg }}">{{ checkHead.label }}</p>
-            </div>
-            <div class="row st" style="flex-wrap:wrap;row-gap:6px;column-gap:10px">
-              <sc-for list="{{ checklist }}" as="c">
-                <div class="row" style="width:146px;gap:6px">
-                  <span class="row dot" style="width:16px;height:16px;border-radius:8px;background:{{ c.bg }};box-shadow:inset 0 0 0 1.5px {{ c.border }};justify-content:center;flex-shrink:0">
-                    <sc-if value="{{ c.on }}"><svg class="pop" width="9" height="9" viewBox="0 0 9 9" fill="none" aria-hidden="true"><path d="M7.33346 2.20001L3.30013 6.23335L1.4668 4.40001" stroke-width="1.46667" stroke-linecap="round" stroke-linejoin="round" stroke="white"></path></svg></sc-if>
-                    <sc-if value="{{ c.asked }}"><span class="blink" style="width:6px;height:6px;border-radius:3px;background:#3B6BE0"></span></sc-if>
-                  </span>
-                  <p class="t11 w4 nw">{{ c.k }}</p>
-                </div>
-              </sc-for>
-            </div>
-          </div>
-          <div class="row st" style="justify-content:space-between">
-            <p class="t11 w6 mut nw">LIVE TRANSCRIPT</p>
-            <p class="t11 w4 mut nw">{{ lineCount }}</p>
-          </div>
-        </div>
-        <div class="scr st" style="flex:1 1 0;min-height:0;background:#EEF2FC;display:flex;flex-direction:column-reverse">
-          <div class="col st" style="gap:10px;padding:8px 16px 12px">
-            <sc-if value="{{ noLines }}"><p class="t13 w4 mut st" style="text-align:center;padding:18px 8px">Talk with the family as usual. Saathi writes what it hears here and ticks the checklist.</p></sc-if>
-            <sc-if value="{{ speakerHint }}"><p class="t11 w5 mut st" style="text-align:center">Saathi learns your voice from your first sentence. Wrong side? Tap the bubble.</p></sc-if>
-            <sc-for list="{{ allLines }}" as="ln">
-              <div class="col st rise" style="align-items:{{ ln.align }};gap:4px;opacity:{{ ln.op }}">
-                <p class="t11 w6 mut nw">{{ ln.who }}</p>
-                <div class="bub" title="{{ ln.tip }}" onClick="{{ ln.flip }}" style="background:{{ ln.bg }};box-shadow:{{ ln.bdr }}"><p class="t13 w4" style="width:244px;color:{{ ln.fg }}">{{ ln.text }}</p></div>
-                <sc-if value="{{ ln.hasCaps }}">
-                  <div class="row" style="gap:4px;flex-wrap:wrap">
-                    <sc-for list="{{ ln.caps }}" as="cp">
-                      <span class="t11 w6 nw pop" style="padding:3px 9px;border-radius:8px;background:{{ cp.bg }};color:{{ cp.fg }}">{{ cp.t }}</span>
+        <button type="button" onClick="{{ earn.toggleCat }}" class="row st" style="margin-top:44px;justify-content:space-between">
+          <span class="t17 w6 ink">All ASHA incentives</span>
+          <sc-if value="{{ earn.catOpen }}"><svg width="22" height="22"><use href="#i-up"></use></svg></sc-if>
+          <sc-if value="{{ earn.catClosed }}"><svg width="22" height="22"><use href="#i-down"></use></svg></sc-if>
+        </button>
+        <sc-if value="{{ earn.catOpen }}">
+          <div class="card col" style="margin-top:12px;width:358px;padding:4px 16px">
+            <sc-for list="{{ earn.catalog }}" as="c">
+              <div class="col st" style="box-shadow:inset 0 -1px 0 #EEF2FC">
+                <button type="button" onClick="{{ c.toggle }}" class="row st" style="height:60px;justify-content:space-between">
+                  <span class="col"><span class="t13 w6 ink">{{ c.name }}</span><span class="t11 w4 mut">{{ c.count }}</span></span>
+                  <span class="row" style="width:28px;height:28px;border-radius:14px;background:#EEF2FC;justify-content:center;font-size:17px;line-height:24px;font-weight:600;color:#1B3FA8">{{ c.sign }}</span>
+                </button>
+                <sc-if value="{{ c.open }}">
+                  <div class="col st rise" style="gap:8px;padding:0 0 14px">
+                    <sc-for list="{{ c.items }}" as="i">
+                      <div class="row st" style="gap:10px;align-items:flex-start"><span class="col f1"><span class="t12 w6 ink">{{ i.act }}</span><span class="t11 w4 mut">{{ i.cond }}</span></span><span class="t12 w7 ink nw">{{ i.amt }}</span></div>
                     </sc-for>
                   </div>
                 </sc-if>
               </div>
             </sc-for>
           </div>
-        </div>
-      </div>
-    </sc-if>
-
-    <!-- ===================== 09 CHECK THE FORM ===================== -->
-    <sc-if value="{{ isReview }}">
-      <div data-key="review" class="screen scr col" style="position:absolute;inset:0;gap:12px;padding:22px 16px 16px">
-        <div class="col st" style="gap:2px">
-          <p class="t12 w6 nw" style="color:{{ v.accent }}">{{ v.title }}</p>
-          <p class="t24 w7 nw">Your form is ready</p>
-          <p class="t11 w4 mut nw">{{ reviewCount }}</p>
-        </div>
-        <sc-for list="{{ sections }}" as="sec">
-          <div class="col st card rise" style="padding:6px 16px;border-radius:20px">
-            <p class="t12 w6 mut nw">{{ sec.name }}</p>
-            <sc-for list="{{ sec.fields }}" as="f">
-              <div class="row st" style="align-items:flex-start;gap:10px;padding:10px 0;box-shadow:inset 0 1px 0 #EEF2FC">
-                <span class="dot" style="width:8px;height:8px;border-radius:50%;background:{{ f.dot }};flex-shrink:0;margin-top:4px"></span>
-                <div class="col f1" style="gap:3px">
-                  <div class="row st" style="justify-content:space-between">
-                    <p class="t11 w4 mut nw">{{ f.k }}</p>
-                    <p class="t11 w6 nw" style="color:{{ f.fg }}">{{ f.label }}</p>
-                  </div>
-                  <p class="t14 w6 st">{{ f.v }}</p>
-                  <sc-if value="{{ f.hasQuote }}"><p class="t11 w4 mut st">{{ f.quote }}</p></sc-if>
-                  <sc-if value="{{ f.needsTap }}">
-                    <button type="button" onClick="{{ f.confirm }}" class="t11 w6 nw card" style="padding:8px 14px;border-radius:999px;box-shadow:inset 0 0 0 1px {{ f.tapFg }};color:{{ f.tapFg }}">{{ f.tapLabel }}</button>
-                  </sc-if>
-                </div>
-              </div>
-            </sc-for>
-          </div>
-        </sc-for>
-        <div class="col st card rise" style="gap:8px;padding:12px 14px;border-radius:20px;box-shadow:inset 0 0 0 1px #FFD9A0">
-          <div class="row st" style="gap:12px">
-            <span class="row t14 w7" style="width:34px;height:34px;border-radius:12px;background:#FFEBC7;color:#6B4A00;justify-content:center;flex-shrink:0">₹</span>
-            <span class="col f1"><span class="t11 w6 mut st">Pay for this visit · {{ visitPay.count }}</span><span class="t14 w6 st">{{ visitPay.head }}</span></span>
-          </div>
-          <sc-for list="{{ visitPay.items }}" as="pi">
-            <div class="col st" style="gap:4px;padding:8px 10px;border-radius:12px;background:#FFF8EC">
-              <div class="row st" style="justify-content:space-between;gap:8px">
-                <p class="t12 w6 f1">{{ pi.act }}</p>
-                <p class="t12 w7 nw">{{ pi.amt }}</p>
-              </div>
-              <p class="t11 w4 mut st">{{ pi.note }}</p>
-              <span class="t11 w6 nw" style="padding:2px 8px;border-radius:999px;background:{{ pi.stBg }};color:{{ pi.stFg }}">{{ pi.stLabel }}</span>
-            </div>
-          </sc-for>
-          <div class="row st" style="justify-content:space-between">
-            <p class="t11 w4 mut">From the NHM ASHA incentive list (Jan 2025)</p>
-            <button type="button" onClick="{{ goEarnings }}" class="t11 w6 nw" style="color:#1B3FA8">Track in Earnings →</button>
-          </div>
-        </div>
-      </div>
-    </sc-if>
-
-    <!-- ===================== 10 ADVICE + ASK ===================== -->
-    <sc-if value="{{ isGuide }}">
-      <div data-key="guide" class="screen scr col" style="position:absolute;inset:0;gap:12px;padding:22px 16px 16px">
-        <div class="col st" style="gap:2px">
-          <p class="t12 w6 nw" style="color:{{ v.accent }}">For {{ v.person }}'s family</p>
-          <p class="t24 w7 nw">Before you leave</p>
-        </div>
-        <sc-for list="{{ suggestions }}" as="g">
-          <div class="row st card rise" style="align-items:flex-start;gap:12px;padding:12px 14px;border-radius:20px">
-            <span class="row t12 w7" style="width:36px;height:36px;border-radius:12px;background:{{ g.bg }};color:{{ g.fg }};justify-content:center;flex-shrink:0">{{ g.n }}</span>
-            <span class="col f1" style="gap:2px">
-              <span class="t11 w6 nw" style="color:{{ g.fg }}">{{ g.tag }}</span>
-              <span class="t13 w4 st">{{ g.text }}</span>
-            </span>
-          </div>
-        </sc-for>
-        <div class="col st rise" style="gap:10px;padding:16px;border-radius:24px;background:#DCE6FF">
-          <div class="row st" style="gap:8px">
-            <svg width="28.8" height="28.8" viewBox="0 0 38 38" fill="none" aria-hidden="true"><rect width="38" height="38" rx="19" fill="#3B6BE0"></rect><path d="M17.4102 9.94704C17.7496 8.19946 20.2503 8.19946 20.5897 9.94703L20.6471 10.2427C21.4025 14.132 24.4436 17.1732 28.333 17.9286L28.6287 17.986C30.3762 18.3254 30.3762 20.8261 28.6287 21.1655L28.333 21.2229C24.4436 21.9783 21.4025 25.0195 20.6471 28.9088L20.5897 29.2045C20.2503 30.952 17.7496 30.952 17.4102 29.2045L17.3528 28.9088C16.5974 25.0194 13.5562 21.9783 9.66692 21.2229L9.37123 21.1655C7.62366 20.8261 7.62365 18.3254 9.37123 17.986L9.66691 17.9286C13.5562 17.1732 16.5974 14.132 17.3528 10.2427L17.4102 9.94704Z" fill="white"></path><path d="M28.3927 27.0252C28.3927 28.0985 27.5227 28.9685 26.4494 28.9685C25.3761 28.9685 24.5061 28.0985 24.5061 27.0252C24.5061 25.9519 25.3761 25.0819 26.4494 25.0819C27.5227 25.0819 28.3927 25.9519 28.3927 27.0252Z" fill="white"></path><path d="M28.3927 11.6405C28.3927 12.8032 27.5227 13.7457 26.4494 13.7457C25.3761 13.7457 24.5061 12.8032 24.5061 11.6405C24.5061 10.4778 25.3761 9.53519 26.4494 9.53519C27.5227 9.53519 28.3927 10.4778 28.3927 11.6405Z" fill="white"></path><path d="M13.1699 27.0252C13.1699 28.0985 12.2999 28.9685 11.2266 28.9685C10.1533 28.9685 9.28328 28.0985 9.28328 27.0252C9.28328 25.9519 10.1533 25.0819 11.2266 25.0819C12.2999 25.0819 13.1699 25.9519 13.1699 27.0252Z" fill="white"></path><path d="M13.1699 11.4785C13.1699 12.5518 12.2999 13.4219 11.2266 13.4219C10.1533 13.4219 9.28328 12.5518 9.28328 11.4785C9.28328 10.4053 10.1533 9.53519 11.2266 9.53519C12.2999 9.53519 13.1699 10.4053 13.1699 11.4785Z" fill="white"></path></svg>
-            <p class="t14 w6 nw" style="color:#13286E">Ask Saathi</p>
-          </div>
-          <sc-for list="{{ questions }}" as="q">
-            <button type="button" onClick="{{ q.ask }}" class="st card t13 w4" style="padding:10px 14px;border-radius:14px;box-shadow:inset 0 0 0 1px {{ q.border }}">{{ q.q }}</button>
-          </sc-for>
-          <sc-if value="{{ hasAnswer }}">
-            <div class="col st card rise" style="gap:6px;padding:12px 14px;border-radius:16px">
-              <p class="t13 w4 st" style="color:#13286E">{{ answer.a }}</p>
-              <p class="t11 w6 st" style="color:#1B3FA8">{{ answer.src }}</p>
-            </div>
-          </sc-if>
-          <p class="t11 w4 st" style="color:#13286E">Not in the guidelines? Saathi forwards it to ANM Kavita.</p>
-        </div>
-      </div>
-    </sc-if>
-
-    <!-- ===================== 11 SAVED AND SHARED ===================== -->
-    <sc-if value="{{ isSent }}">
-      <div data-key="sent" class="screen scr col" style="position:absolute;inset:0;gap:12px;padding:30px 16px 16px">
-        <div class="col st" style="align-items:center;gap:4px">
-          <img class="pop" src="img/done.webp" alt="ASHA worker celebrating a completed visit" style="width:230px;height:185px;display:block">
-          <p class="t24 w7 nw" style="text-align:center">Visit saved and shared</p>
-          <p class="t11 w4 mut st" style="text-align:center">{{ v.remind }}</p>
-        </div>
-        <div class="col st card" style="padding:4px 16px;border-radius:20px">
-          <sc-for list="{{ destList }}" as="d">
-            <div class="row st rise" style="gap:12px;padding:9px 0">
-              <span class="row t11 w7 nw" style="width:34px;height:34px;border-radius:12px;background:{{ d.bg }};color:{{ d.fg }};justify-content:center;flex-shrink:0">{{ d.mono }}</span>
-              <span class="col f1">
-                <span class="t12 w6 nw">{{ d.name }}</span>
-                <span class="t11 w4 mut nw">{{ d.what }}</span>
-              </span>
-              <svg class="pop" width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true" style="flex-shrink:0"><path d="M15 4.5L6.75 12.75L3 9" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="#3B6BE0"></path></svg>
-            </div>
-          </sc-for>
-        </div>
-        <div class="col st card rise" style="gap:8px;padding:12px 14px;border-radius:20px;box-shadow:inset 0 0 0 1px #FFD9A0">
-          <div class="row st" style="gap:12px">
-            <span class="row t14 w7" style="width:34px;height:34px;border-radius:12px;background:#FFEBC7;color:#6B4A00;justify-content:center;flex-shrink:0">₹</span>
-            <span class="col f1"><span class="t11 w6 mut st">Pay for this visit · {{ visitPay.count }}</span><span class="t14 w6 st">{{ visitPay.head }}</span></span>
-          </div>
-          <sc-for list="{{ visitPay.items }}" as="pi">
-            <div class="col st" style="gap:4px;padding:8px 10px;border-radius:12px;background:#FFF8EC">
-              <div class="row st" style="justify-content:space-between;gap:8px">
-                <p class="t12 w6 f1">{{ pi.act }}</p>
-                <p class="t12 w7 nw">{{ pi.amt }}</p>
-              </div>
-              <p class="t11 w4 mut st">{{ pi.note }}</p>
-              <span class="t11 w6 nw" style="padding:2px 8px;border-radius:999px;background:{{ pi.stBg }};color:{{ pi.stFg }}">{{ pi.stLabel }}</span>
-            </div>
-          </sc-for>
-          <div class="row st" style="justify-content:space-between">
-            <p class="t11 w4 mut">From the NHM ASHA incentive list (Jan 2025)</p>
-            <button type="button" onClick="{{ goEarnings }}" class="t11 w6 nw" style="color:#1B3FA8">Track in Earnings →</button>
-          </div>
-        </div>
-      </div>
-    </sc-if>
-
-    <!-- ===================== 12 ASK SAATHI ===================== -->
-    <sc-if value="{{ isAsk }}">
-      <div data-key="ask" class="screen col" style="position:absolute;inset:0">
-        <div class="row st card" style="gap:12px;padding:22px 16px 14px;box-shadow:inset 0 -1px 0 #C9D3EE;flex-shrink:0">
-          <svg width="38" height="38" viewBox="0 0 38 38" fill="none" aria-hidden="true" style="flex-shrink:0"><rect width="38" height="38" rx="19" fill="#3B6BE0"></rect><path d="M17.4102 9.94704C17.7496 8.19946 20.2503 8.19946 20.5897 9.94703L20.6471 10.2427C21.4025 14.132 24.4436 17.1732 28.333 17.9286L28.6287 17.986C30.3762 18.3254 30.3762 20.8261 28.6287 21.1655L28.333 21.2229C24.4436 21.9783 21.4025 25.0195 20.6471 28.9088L20.5897 29.2045C20.2503 30.952 17.7496 30.952 17.4102 29.2045L17.3528 28.9088C16.5974 25.0194 13.5562 21.9783 9.66692 21.2229L9.37123 21.1655C7.62366 20.8261 7.62365 18.3254 9.37123 17.986L9.66691 17.9286C13.5562 17.1732 16.5974 14.132 17.3528 10.2427L17.4102 9.94704Z" fill="white"></path><path d="M28.3927 27.0252C28.3927 28.0985 27.5227 28.9685 26.4494 28.9685C25.3761 28.9685 24.5061 28.0985 24.5061 27.0252C24.5061 25.9519 25.3761 25.0819 26.4494 25.0819C27.5227 25.0819 28.3927 25.9519 28.3927 27.0252Z" fill="white"></path><path d="M28.3927 11.6405C28.3927 12.8032 27.5227 13.7457 26.4494 13.7457C25.3761 13.7457 24.5061 12.8032 24.5061 11.6405C24.5061 10.4778 25.3761 9.53519 26.4494 9.53519C27.5227 9.53519 28.3927 10.4778 28.3927 11.6405Z" fill="white"></path><path d="M13.1699 27.0252C13.1699 28.0985 12.2999 28.9685 11.2266 28.9685C10.1533 28.9685 9.28328 28.0985 9.28328 27.0252C9.28328 25.9519 10.1533 25.0819 11.2266 25.0819C12.2999 25.0819 13.1699 25.9519 13.1699 27.0252Z" fill="white"></path><path d="M13.1699 11.4785C13.1699 12.5518 12.2999 13.4219 11.2266 13.4219C10.1533 13.4219 9.28328 12.5518 9.28328 11.4785C9.28328 10.4053 10.1533 9.53519 11.2266 9.53519C12.2999 9.53519 13.1699 10.4053 13.1699 11.4785Z" fill="white"></path></svg>
-          <div class="col f1">
-            <p class="t17 w6 nw">Ask Saathi</p>
-            <p class="t11 w4 mut st">Answers from government guidelines · speaks Hindi</p>
-          </div>
-        </div>
-        <div class="scr st" data-stick="bottom" style="flex:1 1 0;min-height:0">
-          <div class="col st" style="gap:10px;padding:12px 16px 16px">
-            <img class="float" src="img/ask.webp" alt="ASHA worker asking the Saathi assistant" style="width:358px;height:269px;display:block">
-            <sc-for list="{{ chat }}" as="m">
-              <div class="col st rise" style="align-items:{{ m.align }};gap:4px">
-                <p class="t11 w6 mut nw">{{ m.who }}</p>
-                <div class="bub" style="background:{{ m.bg }}"><p class="t13 w4" style="width:244px;color:{{ m.fg }}">{{ m.text }}</p></div>
-                <sc-if value="{{ m.hasSrc }}"><p class="t11 w6 nw" style="color:#1B3FA8">{{ m.src }}</p></sc-if>
-              </div>
-            </sc-for>
-            <sc-if value="{{ hasAskNote }}"><p class="t11 w6 st" style="color:#8C2F39">{{ askNote }}</p></sc-if>
-            <sc-if value="{{ hasChips }}">
-              <p class="t11 w6 mut nw">Try asking</p>
-              <sc-for list="{{ chatChips }}" as="cc">
-                <button type="button" onClick="{{ cc.ask }}" class="t11 w6 nw card lift" style="padding:8px 14px;border-radius:12px;box-shadow:inset 0 0 0 1px #9DB5F5;color:#1B3FA8">{{ cc.q }}</button>
-              </sc-for>
-            </sc-if>
-          </div>
-        </div>
-      </div>
-    </sc-if>
-
-
-    <!-- ===================== EARNINGS ===================== -->
-    <sc-if value="{{ isEarnings }}">
-      <div data-key="earnings" class="screen scr col" style="position:absolute;inset:0;gap:12px;padding:24px 16px 16px">
-        <div class="col st" style="gap:2px">
-          <p class="t24 w7">Earnings</p>
-          <p class="t11 w4 mut">What you have earned, and what still needs approval</p>
-        </div>
-        <div role="tablist" aria-label="Earnings period" class="row st card" style="border-radius:999px;box-shadow:inset 0 0 0 1px #9DB5F5;overflow:hidden">
-          <sc-for list="{{ earn.tabs }}" as="t">
-            <button type="button" role="tab" aria-selected="{{ t.sel }}" onClick="{{ t.go }}" class="row f1 t12 w6 nw" style="height:44px;justify-content:center;background:{{ t.bg }};color:{{ t.fg }}">{{ t.label }}</button>
-          </sc-for>
-        </div>
-        <div class="col st rise" style="gap:10px;padding:16px 18px;border-radius:24px;background:linear-gradient(145.6deg,#3B6BE0 14.6%,#2D54B2 93.1%);color:#FFFFFF;box-shadow:0 10px 26px rgba(46,36,128,0.22)">
-          <p class="t11 w5" style="opacity:0.8">{{ earn.label }}</p>
-          <p style="font-family:'DM Sans','DM Sans Local',Poppins,sans-serif;font-weight:700;font-size:34px;line-height:36px;letter-spacing:-0.02em">{{ earn.total }}</p>
-          <div class="row st" style="height:8px;border-radius:4px;overflow:hidden;background:rgba(255,255,255,0.18)">
-            <span class="fill" style="height:8px;width:{{ earn.paidW }}%;background:#FFFFFF"></span>
-            <span class="fill" style="height:8px;width:{{ earn.apprW }}%;background:#9DB5F5"></span>
-            <span class="fill" style="height:8px;width:{{ earn.waitW }}%;background:#FFD1CE"></span>
-          </div>
-          <div class="row st" style="gap:8px;align-items:flex-start">
-            <div class="col f1"><span class="row t11 w4 nw" style="gap:6px"><span style="width:8px;height:8px;border-radius:4px;background:#FFFFFF"></span>Paid</span><span class="t14 w6">{{ earn.paid }}</span></div>
-            <div class="col f1"><span class="row t11 w4 nw" style="gap:6px"><span style="width:8px;height:8px;border-radius:4px;background:#9DB5F5"></span>Approved</span><span class="t14 w6">{{ earn.approved }}</span></div>
-            <div class="col f1"><span class="row t11 w4 nw" style="gap:6px"><span style="width:8px;height:8px;border-radius:4px;background:#FFD1CE"></span>Waiting</span><span class="t14 w6">{{ earn.waiting }}</span></div>
-          </div>
-        </div>
-        <div class="row st card rise" style="gap:12px;padding:12px 14px;border-radius:18px">
-          <span class="row" style="width:34px;height:34px;border-radius:12px;background:#DCE6FF;justify-content:center;flex-shrink:0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#13286E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="3"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg></span>
-          <span class="col f1"><span class="t12 w6">Next payment</span><span class="t11 w4 mut st">{{ earn.next }}</span></span>
-        </div>
-        <div class="col st rise" style="gap:10px;padding:14px 16px;border-radius:20px;background:#DCE6FF">
-          <div class="row st" style="gap:8px">
-            <svg width="28.8" height="28.8" viewBox="0 0 38 38" fill="none" aria-hidden="true"><rect width="38" height="38" rx="19" fill="#3B6BE0"></rect><path d="M17.41 9.95c.34-1.75 2.84-1.75 3.18 0l.06.3c.75 3.89 3.79 6.93 7.68 7.68l.3.06c1.75.34 1.75 2.84 0 3.18l-.3.06c-3.89.75-6.93 3.79-7.68 7.68l-.06.3c-.34 1.75-2.84 1.75-3.18 0l-.06-.3c-.75-3.89-3.79-6.93-7.68-7.68l-.3-.06c-1.75-.34-1.75-2.84 0-3.18l.3-.06c3.89-.75 6.93-3.79 7.68-7.68z" fill="white"></path></svg>
-            <span class="col f1"><span class="t14 w6" style="color:#13286E">Not sure what counts?</span><span class="t11 w4" style="color:#13286E">Say what you did, even in Hinglish. Saathi finds the incentive.</span></span>
-          </div>
-          <input type="text" aria-label="What did you do?" placeholder="e.g. delivery ke liye hospital le gayi" onEnter="{{ earn.find }}" class="st t13 w4" style="height:44px;padding:0 16px;border-radius:999px;background:#FFFFFF;box-shadow:inset 0 0 0 1px #9DB5F5">
-          <div class="row st" style="flex-wrap:wrap;gap:6px">
-            <sc-for list="{{ earn.examples }}" as="ex">
-              <button type="button" onClick="{{ ex.ask }}" class="t11 w6 nw card" style="padding:6px 10px;border-radius:12px;box-shadow:inset 0 0 0 1px #9DB5F5;color:#1B3FA8">{{ ex.q }}</button>
-            </sc-for>
-          </div>
-          <sc-if value="{{ earn.hasFind }}">
-            <p class="t11 w6 st" style="color:#13286E">You said: “{{ earn.findQ }}”</p>
-            <sc-for list="{{ earn.findRes }}" as="fr">
-              <div class="col st card rise" style="gap:6px;padding:12px 14px;border-radius:16px">
-                <div class="row st" style="justify-content:space-between;gap:8px">
-                  <span class="col f1"><span class="t11 w6 mut">{{ fr.prog }}</span><span class="t13 w6 st">{{ fr.act }}</span></span>
-                  <span class="t17 w7 nw">{{ fr.amt }}</span>
-                </div>
-                <p class="t11 w4 mut st">{{ fr.cond }} · {{ fr.approver }}</p>
-                <button type="button" onClick="{{ fr.add }}" class="t11 w6 nw" style="padding:7px 14px;border-radius:999px;background:{{ fr.addBg }};color:{{ fr.addFg }}">{{ fr.addLabel }}</button>
-              </div>
-            </sc-for>
-            <sc-if value="{{ earn.noFind }}">
-              <p class="t13 w4 st card" style="padding:12px 14px;border-radius:16px">No matching incentive found. Saathi has noted it for ANM Kavita to check.</p>
-            </sc-if>
-          </sc-if>
-        </div>
-        <div class="row st" style="justify-content:space-between;margin-top:4px">
-          <p class="t17 w6 nw">Waiting for approval</p>
-          <p class="t11 w6 nw" style="color:#6B4A00">{{ earn.waitCount }} · {{ earn.waitSum }}</p>
-        </div>
-        <sc-for list="{{ earn.waitingList }}" as="e">
-          <div class="col st card rise" style="gap:8px;padding:12px 14px;border-radius:20px">
-            <div class="row st" style="gap:12px">
-              <span class="row t14 w7" style="width:34px;height:34px;border-radius:12px;background:#FFEBC7;color:#6B4A00;justify-content:center;flex-shrink:0">₹</span>
-              <span class="col f1"><span class="t14 w6 nw">{{ e.who }}</span><span class="t11 w4 mut st">{{ e.what }}</span></span>
-              <span class="t14 w7 nw">{{ e.amt }}</span>
-            </div>
-            <p class="t11 w4 mut st">{{ e.note }}</p>
-            <div class="row st" style="justify-content:space-between">
-              <span class="t11 w6 nw" style="padding:4px 10px;border-radius:999px;background:#FFEBC7;color:#6B4A00">{{ e.approver }}</span>
-              <button type="button" onClick="{{ e.remind }}" class="t11 w6 nw card" style="padding:6px 14px;border-radius:999px;box-shadow:inset 0 0 0 1px {{ e.remindBorder }};color:{{ e.remindFg }}">{{ e.remindLabel }}</button>
-            </div>
-          </div>
-        </sc-for>
-        <sc-if value="{{ earn.hasBuilding }}">
-          <div class="row st" style="justify-content:space-between;margin-top:4px"><p class="t17 w6 nw">In progress</p><p class="t11 w6 nw mut">{{ earn.buildSum }} later</p></div>
-          <sc-for list="{{ earn.building }}" as="e">
-            <div class="row st card rise" style="gap:12px;padding:12px 14px;border-radius:20px;align-items:flex-start">
-              <span class="row t14 w7" style="width:34px;height:34px;border-radius:12px;background:#EEF2FC;color:#4A4F6A;justify-content:center;flex-shrink:0">₹</span>
-              <span class="col f1" style="gap:2px"><span class="t14 w6 st">{{ e.who }} · {{ e.amt }}</span><span class="t11 w4 mut st">{{ e.what }}</span><span class="t11 w4 mut st">{{ e.note }}</span></span>
-            </div>
-          </sc-for>
         </sc-if>
-        <p class="t17 w6 nw" style="margin-top:4px">{{ earn.listTitle }}</p>
-        <div class="col st card" style="padding:4px 16px;border-radius:20px">
-          <sc-for list="{{ earn.list }}" as="e">
-            <div class="row st" style="gap:12px;padding:10px 0;box-shadow:inset 0 -1px 0 #EEF2FC">
-              <span class="col f1"><span class="t12 w6 nw">{{ e.who }}</span><span class="t11 w4 mut st">{{ e.what }} · {{ e.time }}</span></span>
-              <span class="col" style="align-items:flex-end;gap:2px">
-                <span class="t14 w7 nw">{{ e.amt }}</span>
-                <span class="t11 w6 nw" style="padding:2px 8px;border-radius:999px;background:{{ e.stBg }};color:{{ e.stFg }}">{{ e.stLabel }}</span>
-              </span>
-            </div>
-          </sc-for>
-        </div>
-        <div class="row st" style="justify-content:space-between;margin-top:4px">
-          <p class="t17 w6 nw">All ASHA incentives</p>
-          <p class="t11 w5 nw mut">NHM, Jan 2025</p>
-        </div>
-        <div class="col st card" style="padding:4px 16px;border-radius:20px">
-          <sc-for list="{{ earn.catalog }}" as="cg">
-            <button type="button" aria-expanded="{{ cg.exp }}" onClick="{{ cg.toggle }}" class="row st" style="gap:12px;padding:12px 0;box-shadow:inset 0 -1px 0 #EEF2FC">
-              <span class="col f1"><span class="t13 w6">{{ cg.name }}</span><span class="t11 w4 mut">{{ cg.count }}</span></span>
-              <span class="row t17 w6" style="width:28px;height:28px;border-radius:999px;background:#EEF2FC;color:#1B3FA8;justify-content:center">{{ cg.sign }}</span>
-            </button>
-            <sc-if value="{{ cg.open }}">
-              <div class="col st fade" style="gap:6px;padding:8px 0 12px">
-                <sc-for list="{{ cg.items }}" as="ci">
-                  <div class="row st" style="gap:10px;align-items:flex-start;padding:8px 10px;border-radius:12px;background:#F7F9FF">
-                    <span class="col f1"><span class="t12 w6 st">{{ ci.act }}</span><span class="t11 w4 mut st">{{ ci.cond }}</span></span>
-                    <span class="t12 w7 nw">{{ ci.amt }}</span>
-                  </div>
-                </sc-for>
-              </div>
-            </sc-if>
-          </sc-for>
-        </div>
-        <p class="t11 w4 mut st" style="text-align:center">Amounts from the NHSRC ASHA incentive list (January 2025), rural rates. States can add their own top-ups.</p>
+        <p class="t11 w4 mut" style="margin:50px 20px 0;text-align:center">Amounts from the NHSRC ASHA incentive list (January 2025), rural rates. States can add their own top-ups.</p>
       </div>
     </sc-if>
 
-    <!-- ===================== 13 RECORDS ===================== -->
-    <sc-if value="{{ isRecords }}">
-      <div data-key="records" class="screen scr col" style="position:absolute;inset:0;gap:12px;padding:24px 16px 16px">
-        <div class="col st" style="gap:2px">
-          <p class="t24 w7">Records</p>
-          <p class="t11 w4 mut">What you collected, and where it was saved</p>
-        </div>
-        <div class="row st" style="align-items:flex-start;gap:8px">
-          <div class="col f1 card" style="padding:10px 12px;border-radius:18px"><p class="t17 w7 nw">{{ recStats.week }}</p><p class="t11 w4 mut st">records this week</p></div>
-          <div class="col f1 card" style="padding:10px 12px;border-radius:18px"><p class="t17 w7 nw">{{ recStats.forms }}</p><p class="t11 w4 mut st">forms filled</p></div>
-          <div class="col f1" style="padding:10px 12px;border-radius:18px;background:#DCE6FF"><p class="t17 w7 nw" style="color:#13286E">{{ recStats.pending }}</p><p class="t11 w4 st" style="color:#13286E">waiting for ANM</p></div>
-        </div>
-        <sc-for list="{{ records }}" as="r">
-          <div class="col st card rise" style="gap:10px;padding:12px 14px;border-radius:20px">
-            <button type="button" aria-expanded="{{ r.exp }}" onClick="{{ r.toggle }}" class="row st" style="gap:12px">
-              <span class="row t11 w7 nw" style="width:34px;height:34px;border-radius:12px;background:{{ r.soft }};color:{{ r.accent }};justify-content:center;flex-shrink:0">{{ r.mono }}</span>
-              <span class="col f1">
-                <span class="t14 w6 nw">{{ r.person }}</span>
-                <span class="t11 w4 mut nw">{{ r.type }}</span>
-              </span>
-              <span class="t11 w6 nw" style="padding:4px 10px;border-radius:999px;background:{{ r.stBg }};color:{{ r.stFg }}">{{ r.status }}</span>
-            </button>
-            <sc-if value="{{ r.open }}">
-              <p class="t11 w6 mut nw fade">Collected</p>
-              <div class="row st fade" style="flex-wrap:wrap;gap:4px">
-                <sc-for list="{{ r.collected }}" as="c">
-                  <span class="t11 w6 nw" style="padding:3px 9px;border-radius:8px;background:#DCE6FF;color:#13286E">{{ c.t }}</span>
-                </sc-for>
-              </div>
-              <p class="t11 w6 mut nw fade">Saved to</p>
-              <sc-for list="{{ r.dests }}" as="d">
-                <div class="row st fade" style="justify-content:space-between">
-                  <p class="t11 w4 nw">{{ d.name }}</p>
-                  <p class="t11 w6 nw" style="color:{{ d.fg }}">{{ d.st }}</p>
-                </div>
-              </sc-for>
-
-              <div class="row st fade" style="justify-content:space-between;padding:8px 10px;border-radius:12px;background:#FFF6E6">
-                <p class="t11 w6 nw" style="color:#6B4A00">Pay</p>
-                <p class="t11 w6 nw" style="color:#6B4A00">{{ r.pay }}</p>
-              </div>
-              <p class="t11 w4 mut st fade">{{ r.docs }}</p>
-            </sc-if>
-          </div>
-        </sc-for>
-      </div>
-    </sc-if>
   </div>
 
-  <!-- ===================== BOTTOM BAR ===================== -->
-  <div class="col" style="flex-shrink:0;width:390px;background:#FFFFFF;box-shadow:{{ barShadow }};position:relative">
-    <sc-if value="{{ hasActions }}">
-      <div class="row st" style="gap:8px;padding:12px 16px 0">
-        <sc-if value="{{ isAskBar }}">
-          <input type="text" aria-label="Your question" placeholder="{{ askHint }}" onEnter="{{ askText }}" class="f1 t13 w4" style="height:48px;padding:0 16px;border-radius:999px;background:#F7F9FF;box-shadow:inset 0 0 0 1px #C9D3EE">
-          <button type="button" aria-label="Ask by voice" onClick="{{ askByMic }}" class="row" style="width:48px;height:48px;border-radius:999px;background:{{ askMicBg }};justify-content:center;flex-shrink:0">
-            <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true"><path d="M11 1.83331C12.5188 1.83331 13.75 3.06453 13.75 4.58331V10.0833C13.75 11.6021 12.5188 12.8333 11 12.8333C9.48122 12.8333 8.25 11.6021 8.25 10.0833V4.58331C8.25 3.06453 9.48122 1.83331 11 1.83331Z" stroke-width="1.83333" stroke-linecap="round" stroke-linejoin="round" stroke="white"></path><path d="M4.58301 9.16669C4.58301 10.8685 5.25905 12.5006 6.46241 13.704C7.66576 14.9073 9.29787 15.5834 10.9997 15.5834C12.7015 15.5834 14.3336 14.9073 15.5369 13.704C16.7403 12.5006 17.4163 10.8685 17.4163 9.16669" stroke-width="1.83333" stroke-linecap="round" stroke-linejoin="round" stroke="white"></path><path d="M11 15.5833V20.1666" stroke-width="1.83333" stroke-linecap="round" stroke-linejoin="round" stroke="white"></path></svg>
-          </button>
-        </sc-if>
-        <sc-if value="{{ isMicBar }}">
-          <button type="button" aria-label="{{ micToggleLabel }}" onClick="{{ toggleMic }}" class="row" style="width:56px;height:56px;border-radius:999px;background:#EEF2FC;justify-content:center;flex-shrink:0">
-            <sc-if value="{{ micListening }}"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true"><rect x="5" y="4" width="4" height="14" rx="1.5" fill="#1B3FA8"></rect><rect x="13" y="4" width="4" height="14" rx="1.5" fill="#1B3FA8"></rect></svg></sc-if>
-            <sc-if value="{{ micPaused }}"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true"><path d="M11 1.83331C12.5188 1.83331 13.75 3.06453 13.75 4.58331V10.0833C13.75 11.6021 12.5188 12.8333 11 12.8333C9.48122 12.8333 8.25 11.6021 8.25 10.0833V4.58331C8.25 3.06453 9.48122 1.83331 11 1.83331Z" stroke-width="1.83333" stroke="#1B3FA8"></path><path d="M4.58301 9.16669C4.58301 10.8685 5.25905 12.5006 6.46241 13.704C7.66576 14.9073 9.29787 15.5834 10.9997 15.5834C12.7015 15.5834 14.3336 14.9073 15.5369 13.704C16.7403 12.5006 17.4163 10.8685 17.4163 9.16669" stroke-width="1.83333" stroke-linecap="round" stroke="#1B3FA8"></path><path d="M11 15.5833V20.1666" stroke-width="1.83333" stroke-linecap="round" stroke="#1B3FA8"></path></svg></sc-if>
-          </button>
-        </sc-if>
-        <sc-if value="{{ hasPrimary }}">
-          <button type="button" onClick="{{ primary.go }}" class="btnP" style="background:{{ primary.bg }}">
-            <sc-if value="{{ primary.mic }}"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true"><path d="M11 1.83331C12.5188 1.83331 13.75 3.06453 13.75 4.58331V10.0833C13.75 11.6021 12.5188 12.8333 11 12.8333C9.48122 12.8333 8.25 11.6021 8.25 10.0833V4.58331C8.25 3.06453 9.48122 1.83331 11 1.83331Z" stroke-width="1.83333" stroke="white"></path><path d="M4.58301 9.16669C4.58301 10.8685 5.25905 12.5006 6.46241 13.704C7.66576 14.9073 9.29787 15.5834 10.9997 15.5834C12.7015 15.5834 14.3336 14.9073 15.5369 13.704C16.7403 12.5006 17.4163 10.8685 17.4163 9.16669" stroke-width="1.83333" stroke-linecap="round" stroke="white"></path><path d="M11 15.5833V20.1666" stroke-width="1.83333" stroke-linecap="round" stroke="white"></path></svg></sc-if>
-            <span>{{ primary.label }}</span>
-          </button>
-        </sc-if>
-        <sc-if value="{{ isLiveBar }}">
-          <button type="button" aria-label="Ask Saathi AI, pauses the transcript" onClick="{{ openSheet }}" class="row" style="width:56px;height:56px;border-radius:999px;background:#DCE6FF;justify-content:center;flex-shrink:0">
-            <svg width="38" height="38" viewBox="0 0 38 38" fill="none" aria-hidden="true"><rect width="38" height="38" rx="19" fill="#3B6BE0"></rect><path d="M17.4102 9.94704C17.7496 8.19946 20.2503 8.19946 20.5897 9.94703L20.6471 10.2427C21.4025 14.132 24.4436 17.1732 28.333 17.9286L28.6287 17.986C30.3762 18.3254 30.3762 20.8261 28.6287 21.1655L28.333 21.2229C24.4436 21.9783 21.4025 25.0195 20.6471 28.9088L20.5897 29.2045C20.2503 30.952 17.7496 30.952 17.4102 29.2045L17.3528 28.9088C16.5974 25.0194 13.5562 21.9783 9.66692 21.2229L9.37123 21.1655C7.62366 20.8261 7.62365 18.3254 9.37123 17.986L9.66691 17.9286C13.5562 17.1732 16.5974 14.132 17.3528 10.2427L17.4102 9.94704Z" fill="white"></path><path d="M28.3927 27.0252C28.3927 28.0985 27.5227 28.9685 26.4494 28.9685C25.3761 28.9685 24.5061 28.0985 24.5061 27.0252C24.5061 25.9519 25.3761 25.0819 26.4494 25.0819C27.5227 25.0819 28.3927 25.9519 28.3927 27.0252Z" fill="white"></path><path d="M28.3927 11.6405C28.3927 12.8032 27.5227 13.7457 26.4494 13.7457C25.3761 13.7457 24.5061 12.8032 24.5061 11.6405C24.5061 10.4778 25.3761 9.53519 26.4494 9.53519C27.5227 9.53519 28.3927 10.4778 28.3927 11.6405Z" fill="white"></path><path d="M13.1699 27.0252C13.1699 28.0985 12.2999 28.9685 11.2266 28.9685C10.1533 28.9685 9.28328 28.0985 9.28328 27.0252C9.28328 25.9519 10.1533 25.0819 11.2266 25.0819C12.2999 25.0819 13.1699 25.9519 13.1699 27.0252Z" fill="white"></path><path d="M13.1699 11.4785C13.1699 12.5518 12.2999 13.4219 11.2266 13.4219C10.1533 13.4219 9.28328 12.5518 9.28328 11.4785C9.28328 10.4053 10.1533 9.53519 11.2266 9.53519C12.2999 9.53519 13.1699 10.4053 13.1699 11.4785Z" fill="white"></path></svg>
-          </button>
-        </sc-if>
-      </div>
-    </sc-if>
-    <nav aria-label="Main" class="row st" style="height:80px;align-items:flex-start;padding:10px 8px 16px">
+  <!-- ===================== BOTTOM NAV ===================== -->
+  <sc-if value="{{ hasNav }}">
+    <nav aria-label="Main" class="row" style="position:relative;z-index:20;width:100%;height:86px;padding:17px 9px 0;align-items:flex-start;background:#FFFFFF;box-shadow:0 -4px 12px rgba(0,0,0,0.06);flex-shrink:0">
       <sc-for list="{{ nav }}" as="n">
         <button type="button" aria-current="{{ n.cur }}" onClick="{{ n.go }}" class="col f1" style="align-items:center;gap:4px;color:{{ n.fg }}">
           <span class="row" style="width:60px;height:32px;border-radius:16px;background:{{ n.bg }};justify-content:center;transition:background-color .25s ease">
-            <sc-if value="{{ n.isHome }}"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true"><path d="M2.75 9.625L11 2.75L19.25 9.625V18.3333C19.25 18.5764 19.1534 18.8096 18.9815 18.9815C18.8096 19.1534 18.5764 19.25 18.3333 19.25H13.75V13.75H8.25V19.25H3.66667C3.42355 19.25 3.19039 19.1534 3.01849 18.9815C2.84658 18.8096 2.75 18.5764 2.75 18.3333V9.625Z" stroke-width="1.83333" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"></path></svg></sc-if>
-            <sc-if value="{{ n.isVisits }}"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true"><path d="M4.58333 3.66669H17.4167C18.4292 3.66669 19.25 4.4875 19.25 5.50002V17.4167C19.25 18.4292 18.4292 19.25 17.4167 19.25H4.58333C3.57081 19.25 2.75 18.4292 2.75 17.4167V5.50002C2.75 4.4875 3.57081 3.66669 4.58333 3.66669Z" stroke-width="1.83333" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"></path><path d="M7.33333 1.83331V5.49998M14.6667 1.83331V5.49998M2.75 9.16665H19.25" stroke-width="1.83333" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"></path></svg></sc-if>
-            <sc-if value="{{ n.isAsk }}"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true"><path d="M19.25 13.75C19.25 14.2362 19.0568 14.7025 18.713 15.0464C18.3692 15.3902 17.9029 15.5833 17.4167 15.5833H6.41667L2.75 19.25V4.58333C2.75 4.0971 2.94315 3.63079 3.28697 3.28697C3.63079 2.94315 4.0971 2.75 4.58333 2.75H17.4167C17.9029 2.75 18.3692 2.94315 18.713 3.28697C19.0568 3.63079 19.25 4.0971 19.25 4.58333V13.75Z" stroke-width="1.83333" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"></path></svg></sc-if>
-            <sc-if value="{{ n.isRecords }}"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true"><path d="M12.8337 2.75H5.50033C5.0141 2.75 4.54778 2.94315 4.20396 3.28697C3.86015 3.63079 3.66699 4.0971 3.66699 4.58333V17.4167C3.66699 17.9029 3.86015 18.3692 4.20396 18.713C4.54778 19.0568 5.0141 19.25 5.50033 19.25H16.5003C16.9866 19.25 17.4529 19.0568 17.7967 18.713C18.1405 18.3692 18.3337 17.9029 18.3337 17.4167V8.25L12.8337 2.75Z" stroke-width="1.83333" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"></path><path d="M12.833 2.75V8.25H18.333M7.33301 11.9167H14.6663M7.33301 15.5833H11.9163" stroke-width="1.83333" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"></path></svg></sc-if>
-            <sc-if value="{{ n.isEarn }}"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true"><rect x="2.75" y="5.5" width="16.5" height="12.83" rx="2.5" stroke-width="1.83333" stroke="currentColor"></rect><path d="M2.75 9.17H19.25" stroke-width="1.83333" stroke="currentColor"></path><path d="M14.67 13.75H16.04" stroke-width="1.83333" stroke-linecap="round" stroke="currentColor"></path><path d="M5.5 5.5L14.67 2.75L16.04 5.5" stroke-width="1.83333" stroke-linejoin="round" stroke="currentColor"></path></svg></sc-if>
+            <sc-if value="{{ n.isHome }}"><svg width="22" height="22"><use href="#n-home"></use></svg></sc-if>
+            <sc-if value="{{ n.isVisits }}"><svg width="22" height="22"><use href="#n-visits"></use></svg></sc-if>
+            <sc-if value="{{ n.isAsk }}"><svg width="22" height="22"><use href="#n-ask"></use></svg></sc-if>
+            <sc-if value="{{ n.isEarn }}"><svg width="22" height="22"><use href="#n-earn"></use></svg></sc-if>
           </span>
           <span class="t11 nw" style="font-weight:{{ n.w }}">{{ n.label }}</span>
         </button>
       </sc-for>
     </nav>
-  </div>
+  </sc-if>
 
-  <!-- ===================== 07 SAATHI SHEET ===================== -->
-  <sc-if value="{{ sheetOpen }}">
-    <button type="button" aria-label="Close Saathi and resume" onClick="{{ closeSheet }}" class="fade" style="position:absolute;left:0;top:0;width:390px;height:844px;background:rgba(27,31,59,0.45)"></button>
-    <div role="dialog" aria-label="Ask Saathi AI" class="sheet col" style="position:absolute;left:0;bottom:0;width:390px;gap:12px;padding:10px 18px 26px;background:#FFFFFF;border-radius:28px 28px 0 0">
-      <div class="row st" style="justify-content:center"><span style="width:36px;height:4px;border-radius:2px;background:#C9D3EE"></span></div>
-      <div class="row st" style="gap:10px">
-        <svg width="38" height="38" viewBox="0 0 38 38" fill="none" aria-hidden="true" style="flex-shrink:0"><rect width="38" height="38" rx="19" fill="#3B6BE0"></rect><path d="M17.4102 9.94704C17.7496 8.19946 20.2503 8.19946 20.5897 9.94703L20.6471 10.2427C21.4025 14.132 24.4436 17.1732 28.333 17.9286L28.6287 17.986C30.3762 18.3254 30.3762 20.8261 28.6287 21.1655L28.333 21.2229C24.4436 21.9783 21.4025 25.0195 20.6471 28.9088L20.5897 29.2045C20.2503 30.952 17.7496 30.952 17.4102 29.2045L17.3528 28.9088C16.5974 25.0194 13.5562 21.9783 9.66692 21.2229L9.37123 21.1655C7.62366 20.8261 7.62365 18.3254 9.37123 17.986L9.66691 17.9286C13.5562 17.1732 16.5974 14.132 17.3528 10.2427L17.4102 9.94704Z" fill="white"></path><path d="M28.3927 27.0252C28.3927 28.0985 27.5227 28.9685 26.4494 28.9685C25.3761 28.9685 24.5061 28.0985 24.5061 27.0252C24.5061 25.9519 25.3761 25.0819 26.4494 25.0819C27.5227 25.0819 28.3927 25.9519 28.3927 27.0252Z" fill="white"></path><path d="M28.3927 11.6405C28.3927 12.8032 27.5227 13.7457 26.4494 13.7457C25.3761 13.7457 24.5061 12.8032 24.5061 11.6405C24.5061 10.4778 25.3761 9.53519 26.4494 9.53519C27.5227 9.53519 28.3927 10.4778 28.3927 11.6405Z" fill="white"></path><path d="M13.1699 27.0252C13.1699 28.0985 12.2999 28.9685 11.2266 28.9685C10.1533 28.9685 9.28328 28.0985 9.28328 27.0252C9.28328 25.9519 10.1533 25.0819 11.2266 25.0819C12.2999 25.0819 13.1699 25.9519 13.1699 27.0252Z" fill="white"></path><path d="M13.1699 11.4785C13.1699 12.5518 12.2999 13.4219 11.2266 13.4219C10.1533 13.4219 9.28328 12.5518 9.28328 11.4785C9.28328 10.4053 10.1533 9.53519 11.2266 9.53519C12.2999 9.53519 13.1699 10.4053 13.1699 11.4785Z" fill="white"></path></svg>
-        <div class="col">
-          <p class="t17 w6 nw">Saathi AI</p>
-          <p class="t11 w6 nw" style="color:#8C2F39">Transcript paused · answers in text only</p>
-        </div>
-      </div>
-      <p class="t11 w4 mut nw">Questions about this visit</p>
-      <sc-for list="{{ sheetQs }}" as="q">
-        <button type="button" onClick="{{ q.ask }}" class="st t13 w4" style="padding:10px 14px;border-radius:14px;background:#F7F9FF;box-shadow:inset 0 0 0 1px {{ q.border }}">{{ q.q }}</button>
+  <!-- ===================== FORMS SHEET (Before the visit) ===================== -->
+  <sc-if value="{{ brief.sheetOpen }}">
+    <button type="button" aria-label="Close" onClick="{{ brief.closeSheet }}" class="fadein" style="position:absolute;inset:0;z-index:40;background:rgba(201,211,238,0.55);backdrop-filter:blur(1.5px)"></button>
+    <div role="dialog" aria-label="Select the portals and forms" class="sheet col" style="position:absolute;left:0;bottom:0;z-index:41;width:100%;padding:10px 18px 22px;background:#FFFFFF;border-radius:28px 28px 0 0;gap:8px">
+      <span style="align-self:center;width:36px;height:4px;border-radius:2px;background:#C9D3EE"></span>
+      <p class="t11 w4 mut" style="margin:17px 0 4px">Select the portals and forms</p>
+      <sc-for list="{{ brief.formOpts }}" as="o">
+        <button type="button" onClick="{{ o.pick }}" class="row st" style="height:48px;padding:0 10px 0 15px;border-radius:38px;background:#F7F9FF;box-shadow:inset 0 0 0 1px #C9D3EE;gap:10px">
+          <span class="t13 w4 f1" style="color:{{ o.fg }}">{{ o.t }}</span>
+          <span class="row" style="width:28px;height:28px;border-radius:14px;background:{{ o.boxBg }};box-shadow:inset 0 0 0 1px {{ o.boxBorder }};justify-content:center"><sc-if value="{{ o.on }}"><svg width="18" height="18"><use href="#i-check-w"></use></svg></sc-if></span>
+        </button>
       </sc-for>
-      <sc-if value="{{ sheetHasAnswer }}">
-        <div class="col st rise" style="gap:6px;padding:12px 14px;border-radius:16px;background:#DCE6FF">
-          <p class="t13 w4 st" style="color:#13286E">{{ sheetAnswer.a }}</p>
-          <p class="t11 w6 nw" style="color:#1B3FA8">{{ sheetAnswer.src }}</p>
-        </div>
-      </sc-if>
-      <input type="text" aria-label="Type your doubt" placeholder="Type your doubt and press Enter" onEnter="{{ sheetAsk }}" class="st t13 w4" style="height:46px;padding:0 16px;border-radius:999px;background:#F7F9FF;box-shadow:inset 0 0 0 1px #C9D3EE">
-      <button type="button" onClick="{{ closeSheet }}" class="btnP st" style="flex:0 0 auto;background:#3B6BE0">
-        <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true"><path d="M11 1.83331C12.5188 1.83331 13.75 3.06453 13.75 4.58331V10.0833C13.75 11.6021 12.5188 12.8333 11 12.8333C9.48122 12.8333 8.25 11.6021 8.25 10.0833V4.58331C8.25 3.06453 9.48122 1.83331 11 1.83331Z" stroke-width="1.83333" stroke="white"></path><path d="M4.58301 9.16669C4.58301 10.8685 5.25905 12.5006 6.46241 13.704C7.66576 14.9073 9.29787 15.5834 10.9997 15.5834C12.7015 15.5834 14.3336 14.9073 15.5369 13.704C16.7403 12.5006 17.4163 10.8685 17.4163 9.16669" stroke-width="1.83333" stroke-linecap="round" stroke="white"></path><path d="M11 15.5833V20.1666" stroke-width="1.83333" stroke-linecap="round" stroke="white"></path></svg>
-        <span>Resume listening</span>
-      </button>
+      <button type="button" onClick="{{ brief.closeSheet }}" class="btn" style="width:100%;margin-top:4px;background:#3B6BE0;border-radius:39px">Done</button>
     </div>
   </sc-if>
+
+  <!-- ===================== ANDROID STATUS BAR (all screens) ===================== -->
+  <div class="sbar" aria-hidden="true">
+    <span style="position:absolute;left:23px;top:11px;font-size:13.6px;line-height:20px;letter-spacing:0.14px;font-weight:500;color:{{ status.fg }}">9:30</span>
+    <span style="position:absolute;left:183px;top:9px;width:23px;height:23px;border-radius:50%;background:#1D1B20"></span>
+    <svg width="45" height="18" viewBox="0 0 45 18" style="position:absolute;left:322px;top:13px" fill="none"><path opacity="0.1" d="M8.25 2.4C4.95 2.4 2.06 3.85 0 6.12L8.25 16.15 16.49 6.12C14.43 3.85 11.54 2.4 8.25 2.4Z" fill="{{ status.icon }}"></path><path d="M30.64 2.4 16.9 16.15h13.74V2.4Z" fill="{{ status.icon }}"></path><path opacity="0.3" d="M42.2 0h-2.91v1.46h-1.46c-.53 0-.97.49-.97 1.09v10.91c0 .6.44 1.09.97 1.09h5.82c.54 0 .97-.49.97-1.09V2.55c0-.6-.43-1.09-.97-1.09H42.2V0Z" fill="{{ status.icon }}"></path><path d="M36.87 7.76v5.77c0 .56.43 1.02.97 1.02h5.82c.54 0 .97-.46.97-1.02V7.76h-7.76Z" fill="{{ status.icon }}"></path></svg>
+  </div>
 </div>
 </template>
 <script src="js/data.js"></script>
 <script src="js/extract.js"></script>
+<script src="js/household.js"></script>
 <script src="js/voice.js"></script>
 <script src="js/engine.js"></script>
 <script src="js/app.js"></script>
@@ -1053,6 +655,15 @@
     window.saathi = app;
     window.SaathiEngine.mount(document.getElementById("app"), document.getElementById("app-template"), app);
     app.start();
+    // On a computer, shrink the phone to fit the window.
+    function fit() {
+      var el = document.getElementById("app");
+      if (window.innerWidth <= 430) { el.style.transform = ""; el.style.marginBottom = ""; return; }
+      var k = Math.min(1, (window.innerHeight - 32) / 946);
+      el.style.transform = k < 1 ? "scale(" + k + ")" : "";
+      el.style.marginBottom = k < 1 ? (16 - 946 * (1 - k)) + "px" : "";
+    }
+    window.addEventListener("resize", fit); fit();
   })();
 </script>
 </body>

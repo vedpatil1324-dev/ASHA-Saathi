@@ -88,24 +88,25 @@ In Chrome, press `Cmd + Shift + R` so the page loads the new version.
 
 ## Try the main flow (2 minutes)
 
-1. **Home** shows today's round and the shortest walking route. Tap **Meena** (or any stop on the map).
-2. **Before the visit** recaps the last visit. Under **How Saathi listens**, choose:
-   - **Demo conversation**, which plays a recorded Hinglish visit and works anywhere, or
-   - **My microphone**, where Saathi really listens to you (allow the mic when Chrome asks).
-3. Tap **Start listening**. While you talk:
-   - **Ask next** shows what to ask, and moves on as answers come in.
-   - The **checklist** ticks itself.
-   - The **live transcript** shows what was heard, with small chips for each fact found. Danger signs are rose, things to correct are amber.
-   - If it was noisy or unclear, you see **"Didn't catch that, please repeat"**.
-   - Tap the **sparkle (Saathi)** button to pause and ask a doubt in text.
-4. **Finish · check the form.** Every field shows the exact words it came from. Amber **Please check** needs a tap on **Looks right**. Rose **Not asked** was missed.
-5. **Before you leave** gives advice for the family. Tap **Haan, save and share**. The visit is marked done, the map route updates, and **Records** shows where it was saved.
+The screens follow the **Final-Final-Version** frames in the Figma file. Every screen has the Android status bar, and the whole app uses **Instrument Sans** (bundled, works offline).
 
-6. **Earnings** (new tab) shows what you earned today, this week or this month, split into **Paid**, **Approved** (in the next payment) and **Waiting for approval**, with who has to approve each one and a **Remind** button. Home has a small earnings card, and every saved visit and record shows its pay.
-
-**Also:**
-- **Visits → New household** registers a family by voice (a demo).
-- **Ask** is a chat: type or tap the mic and ask, for example, "newborn ko bukhar hai kya karun".
+1. **Splash.** "ASHA saathi · Powered by NHM" shows for 3 seconds, then **Home** opens.
+2. **Home** shows today's round (Today / Week), **Next visits**, **Today's route** on the map with numbered stops and **Start Navigation**, and **Completed yesterday**.
+3. **Add New Visit for Today** (or **See all**) opens **Visits**: a date strip with Friday 29 selected and **Today's visits**. Tap another day to see what is planned.
+   - **Add New Visit for Today** opens **Select Household for Visit**. Search or sort (Recent, Alphabetical, Priority). Tap a family that isn't in today's list and it is **added to today's visits**.
+   - **New household** registers a family just by talking (step 4).
+4. **Tell Saathi about the family.** Use the **Live / Demo** switch at the top:
+   - **Demo** plays the Pandey family conversation and the **Draft profile** fills itself: head of family, address, members with what's due (CBAC, pregnancy, MR dose), and **Ask before you leave**.
+   - **Live** uses your microphone. Say, for example, *"Ward 4, mandir ke peeche, Ramdas Pandey ka parivaar. Ramdas ji 58 saal, patni Kamala 54, bahu Sita 24, teen mahine ka garbh. Pota Aarav 2 saal, khasra ka doosra teeka baaki hai."* Saathi builds the same profile from what it hears.
+   - **Create profile** opens **Pandey family added**, with the next visits, document check (✓ / ✕) and where it was registered. **Start Listening** opens the first visit for this family.
+5. **Before the visit** (tap **Meena Sharma** on Home): last visit summary in Hinglish, **You should**, and **Aaj kis liye aaye hain?** Tap a family member to choose the portals and forms (HBNC / U-WIN, ANC / RCH, NCD / CBAC, Ni-kshay). The same **Live / Demo** switch is at the top.
+6. **Start listening** opens the **Visit transcription**:
+   - **Demo** plays the visit with Rekha Devi line by line, including one noisy moment ("Didn't catch that · asking again").
+   - **Live** listens through the microphone. Sunita's questions go on the right, the family's answers on the left. A question ticks the item as **asked** (dot) and an answer ticks it **done**. Tap a bubble if the speaker was guessed wrong.
+7. **Finish · Check the form** opens **Forms are ready**: one card per member (newborn and mother), amber **!** on things to watch, a pencil to correct any value, and the portals it goes to (via E-Kavach). **Approve** saves it.
+8. **Visit saved and shared** shows where the record went and the **pay for this visit**. **Done** goes back Home, where the visit moves to **Completed today** and the route updates.
+9. **Ask** is a chat with Saathi: type, or tap the mic (the input turns into a live waveform; tap the square to stop). Tap the small speaker to hear an answer read aloud.
+10. **Earnings** shows today / this week / this month, approved vs waiting, the next payment, what is waiting for approval, what is in progress, and the full NHM ASHA incentive list.
 
 ### Things to say in microphone mode (newborn visit, Rekha Devi)
 
@@ -173,11 +174,12 @@ Microphone ──► Browser speech recognition (hi-IN, free, no key)
 server/server.js     web server + API (Node standard library only, no npm install)
 server/ai.js         optional AI understanding (used only when a key is set)
 public/index.html    screens (template)
-public/css/app.css   design: Poppins, blue #3B6BE0, soft cards, subtle motion
+public/css/app.css   design: Instrument Sans, blue #3B6BE0, soft cards, subtle motion
 public/js/engine.js  tiny template engine that updates the page without losing scroll or focus
 public/js/app.js     app logic and all screen states
 public/js/voice.js   microphone + live waveform
 public/js/extract.js speech → form fields rules (Hindi, Hinglish, English)
+public/js/household.js household profile from speech (names, ages, relations, pregnancy, vaccines due)
 public/js/data.js    demo visits, scripts, checklists, advice, records
 test/                tests for the rules (npm test)
 ```
