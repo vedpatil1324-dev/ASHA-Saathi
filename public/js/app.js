@@ -27,7 +27,7 @@
     this.state = Object.assign({}, INIT, {
       screen: "splash", mode: "demo",
       checked: {}, done: [], chat: INIT.chat.slice(),
-      today: TODAY.slice(), doneHH: [], hhExtra: [], cur: "meena",
+      today: TODAY.slice(), doneHH: [], hhExtra: [], cur: "meena", here: "",
       day: 1, q: "", hq: "", sort: "recent",
       msel: { 0: true }, mforms: {}, formSheet: -1,
       nhStep: 0, nhMic: freshNH(), created: null, verified: null,
@@ -85,6 +85,28 @@
       self.setState({ ai: { available: !!c.ai, provider: c.provider || "" } });
     }).catch(function () { /* opened without the server: rules only */ });
   };
+
+  /* Shortest walk between two map points along the village lanes (Dijkstra on MAP_EDGES). */
+  function mapPath(from, to) {
+    var nodes = MAP_NODES, adj = {};
+    Object.keys(nodes).forEach(function (k) { adj[k] = []; });
+    var dist = function (a, b) { return Math.hypot(a[0] - b[0], a[1] - b[1]); };
+    MAP_EDGES.forEach(function (e) { var a = e[0], b = e[1], w = dist(nodes[a], nodes[b]); adj[a].push([b, w]); adj[b].push([a, w]); });
+    var d = {}, prev = {}, done = {};
+    Object.keys(nodes).forEach(function (k) { d[k] = Infinity; });
+    d[from.node] = 0;
+    for (;;) {
+      var u = null; Object.keys(d).forEach(function (k) { if (!done[k] && (u === null || d[k] < d[u])) u = k; });
+      if (u === null || d[u] === Infinity || u === to.node) break;
+      done[u] = true;
+      adj[u].forEach(function (nb) { if (d[u] + nb[1] < d[nb[0]]) { d[nb[0]] = d[u] + nb[1]; prev[nb[0]] = u; } });
+    }
+    var chain = [to.node]; while (chain[0] !== from.node && prev[chain[0]]) chain.unshift(prev[chain[0]]);
+    var pts = [[from.x, from.y]].concat(chain.map(function (k) { return nodes[k]; })).concat([[to.x, to.y]]);
+    pts = pts.filter(function (p, i) { return i === 0 || p[0] !== pts[i - 1][0] || p[1] !== pts[i - 1][1]; });
+    var len = 0; for (var i = 1; i < pts.length; i++) len += dist(pts[i - 1], pts[i]);
+    return { len: len, d: "M" + pts.map(function (p) { return p[0] + " " + p[1]; }).join(" L") };
+  }
 
   App.prototype.hh = function (id) {
     var all = HOUSEHOLDS.concat(this.state.hhExtra);
@@ -340,32 +362,59 @@
     var isDoneHH = function (id) { return s.doneHH.indexOf(id) >= 0; };
     var pendingToday = s.today.filter(function (id) { return !isDoneHH(id); });
     var rowOf = function (id) { var h = self.hh(id); return { name: h.name, sub: h.sub, open: function () { openHH(id); } }; };
-    var nextVisits = pendingToday.slice(0, 3).map(rowOf);
     var doneToday = s.doneHH.map(function (id, j) { var h = self.hh(id); return { name: h.name, what: VISITS[h.vi].typeLabel, time: ["11:02 AM", "12:15 PM", "1:30 PM", "2:40 PM", "3:55 PM"][j] || "Today" }; });
 
     /* ---------- Home ---------- */
-    var doneN = 3 + s.doneHH.length; // three were done before this demo starts
+    var doneT = s.doneHH.filter(function (id) { return s.today.indexOf(id) >= 0; }).length;
+    var doneN = 3 + doneT; // this week: three were done yesterday
     var wk = s.homeTab === "week";
     var round = {
       label: wk ? "This week" : "Today's round",
-      big: wk ? (10 + doneN) + " of 20" : Math.min(doneN, 6) + " of 6",
-      fill: Math.round(Math.min(1, wk ? (10 + doneN) / 20 : doneN / 6) * 96),
+      big: wk ? (10 + doneN) + " of 20" : doneT + " of " + s.today.length,
+      fill: Math.round(Math.min(1, wk ? (10 + doneN) / 20 : doneT / Math.max(1, s.today.length)) * 96),
       todayBg: wk ? "transparent" : "#3B6BE0", todayFg: wk ? "#1B1F3B" : "#FFFFFF", weekBg: wk ? "#3B6BE0" : "transparent", weekFg: wk ? "#FFFFFF" : "#1B1F3B",
       toToday: function () { self.setState({ homeTab: "today" }); }, toWeek: function () { self.setState({ homeTab: "week" }); }
     };
-    var pins = [], firstStop = null;
-    ["meena", "harish", "ramesh"].forEach(function (id) {
-      if (s.today.indexOf(id) < 0 || isDoneHH(id)) return;
-      var p = ROUTE_PINS[id]; var h = self.hh(id);
-      pins.push({ n: pins.length + 1, name: h.name.split(" ")[0], lx: p.lx, ly: p.ly, px: p.px, py: p.py, open: function () { openHH(id); } });
-      if (!firstStop) firstStop = h.name.split(" ")[0];
+    /* ---------- the village map: where Sunita is, what is done, what is next ---------- */
+    var shortOf = function (n) { return / ji$/.test(n) ? n : n.split(" ")[0]; };
+    var hereHH = s.here ? self.hh(s.here) : null;
+    // At a house during the visit; once it is saved she steps back onto the lane beside its tick.
+    var you = hereHH ? (isDoneHH(s.here) ? { x: hereHH.x + 15, y: hereHH.y + 10, node: hereHH.node } : { x: hereHH.x, y: hereHH.y, node: hereHH.node }) : MAP_START;
+    var leg = function (from, to) { return mapPath(from, to); };
+    var order = [], at = you, left = pendingToday.slice();
+    while (left.length) {
+      var best = 0, bestD = Infinity;
+      left.forEach(function (id, k) { var d = leg(at, self.hh(id)).len; if (d < bestD) { bestD = d; best = k; } });
+      var nid = left.splice(best, 1)[0]; order.push(nid); at = self.hh(nid);
+    }
+    pendingToday = order;
+    var totalPx = 0, legs = [], prevPt = you;
+    order.forEach(function (id, k) { var h = self.hh(id); var p = leg(prevPt, h); totalPx += p.len; legs.push({ d: p.d, next: k === 0, later: k > 0 }); prevPt = h; });
+    var pins = order.map(function (id, k) {
+      var h = self.hh(id); var atHouse = s.here === id;
+      return { n: k + 1, name: shortOf(h.name), x: h.x, y: h.y, px: h.x - 12, py: h.y - 31, lx: h.x, ly: h.y - 54, atHouse: atHouse,
+        labelBg: k === 0 ? "#1B3FA8" : "#FFFFFF", labelFg: k === 0 ? "#FFFFFF" : "#1B1F3B", open: function () { openHH(id); } };
     });
+    var ticks = s.doneHH.filter(function (id) { return s.today.indexOf(id) >= 0; }).map(function (id) {
+      var h = self.hh(id); return { name: shortOf(h.name), x: h.x - 11, y: h.y - 11, lx: h.x, ly: h.y - 32 };
+    });
+    var firstName = order.length ? shortOf(self.hh(order[0]).name) : null;
+    var nextM = order.length ? Math.round(leg(you, self.hh(order[0])).len * MAP_M_PER_PX / 10) * 10 : 0;
+    var km = totalPx * MAP_M_PER_PX / 1000, mins = Math.max(1, Math.round(totalPx * MAP_M_PER_PX / MAP_WALK_M_PER_MIN));
+    var atPending = hereHH && order[0] === s.here;
     var route = {
-      summary: pins.length === 3 ? "2.5 km · 33 min" : (pins.length === 2 ? "1.8 km · 24 min" : (pins.length ? "0.9 km · 12 min" : "Round complete")),
-      sub: firstStop ? "Starting With " + firstStop + "’s House" : "Every home on the route is visited",
-      pins: pins, hasRoute: pins.length > 0,
-      nav: function () { window.open("https://www.google.com/maps/dir/?api=1&travelmode=walking&destination=" + encodeURIComponent("Shri Kaalbhairavnath Mandir, Songaon"), "_blank", "noopener"); }
+      summary: order.length ? (km < 1 ? Math.round(km * 1000 / 10) * 10 + " m" : km.toFixed(1) + " km") + " · " + mins + " min" : "Round complete",
+      sub: !order.length ? "Every home on today's list is visited" : (atPending ? "You are at " + firstName + "’s house" : (s.here ? "Next: " + firstName + "’s house · " + nextM + " m" : "Starting with " + firstName + "’s house")),
+      pins: pins, ticks: ticks, legs: legs, hasRoute: order.length > 0, youX: you.x - 7, youY: you.y - 7, pulseX: you.x - 24, pulseY: you.y - 24,
+      navLabel: atPending ? "Open visit" : "Start Navigation",
+      nav: function () {
+        if (!order.length) return;
+        if (atPending) { openHH(order[0]); return; }
+        var h = self.hh(order[0]);
+        window.open("https://www.google.com/maps/dir/?api=1&travelmode=walking&destination=" + encodeURIComponent(h.near + ", Songaon"), "_blank", "noopener");
+      }
     };
+    var nextVisits = pendingToday.slice(0, 3).map(rowOf);
 
     /* ---------- Visits (date strip) ---------- */
     var q = (s.q || "").toLowerCase();
@@ -455,7 +504,10 @@
     };
     var startNewHH = function () {
       var id = "hh_" + fam.toLowerCase();
-      var extra = s.hhExtra.filter(function (h) { return h.id !== id; }).concat([{ id: id, name: (cr.members.filter(function (m) { return m.preg; })[0] || {}).full || cr.head || fam + " family", sub: "Pregnancy Checkup · First Visit", seen: "Registered today", vi: 8 }]);
+      var nv = visitForNewFamily(cr);
+      var vi = -1; VISITS.forEach(function (x, k) { if (x.hhId === id) vi = k; });
+      nv.hhId = id; if (vi < 0) { VISITS.push(nv); vi = VISITS.length - 1; } else VISITS[vi] = nv;
+      var extra = s.hhExtra.filter(function (h) { return h.id !== id; }).concat([{ id: id, vi: vi, name: nv.person, sub: nv.typeLabel, seen: "Registered today", x: 40, y: 236, node: "I", near: "Bhavani Mandir, Songaon" }]);
       self.state.hhExtra = extra;
       self.state.today = s.today.indexOf(id) >= 0 ? s.today : s.today.concat([id]);
       openHH(id);
@@ -493,7 +545,7 @@
       startBg: s.consent ? "#3B6BE0" : "#9DA3BA",
       start: function () {
         if (!s.consent) return;
-        go("live", { li: 0, w: 0, gap: 0, playing: true, mic: freshMic() });
+        go("live", { li: 0, w: 0, gap: 0, playing: true, mic: freshMic(), here: s.cur });
         if (s.mode === "mic") setTimeout(function () { self.micStart(); }, 0);
       }
     };
@@ -619,7 +671,7 @@
     var eAppr = sumOf(earnTab, ["paid", "approved"]), eWait = sumOf(earnTab, ["waiting"]), eTot = eAppr + eWait;
     var waitingAll = earnItems.filter(function (e) { return e.st === "waiting"; });
     var buildingAll = earnItems.filter(function (e) { return e.st === "building"; });
-    if (!buildingAll.length) buildingAll = [{ who: "Sita Pandey · ₹300", what: "Ensuring antenatal care", note: "Pregnancy found early. ₹300 once her ANC check-ups are done.", ini: "SP" }, { who: "Sharma family · ₹50", what: "ABHA IDs created (5 members)", note: "₹10 per ID after the family gives consent.", ini: "PF" }];
+    if (!buildingAll.length) buildingAll = [{ who: "Sakshi Verma · ₹300", what: "Ensuring antenatal care", note: "2 of 4 check-ups done. ₹300 once all ANC check-ups are done.", ini: "SV" }, { who: "Sharma family · ₹40", what: "ABHA IDs created (4 members, with Raghav)", note: "₹10 per ID after the family gives consent.", ini: "SF" }];
     var approvedAll = earnItems.filter(function (e) { return e.st === "approved"; }).reduce(function (a, e) { return a + e.amt; }, 0);
     var progs = [];
     INCENTIVES.forEach(function (inc) { if (progs.indexOf(inc.prog) < 0) progs.push(inc.prog); });

@@ -174,17 +174,17 @@ var SCREENS = [
 
 
 var STATIC_DONE = [
-  { person: "Savita", what: "Newborn Day 5 · danger sign referred", time: "8:05" },
-  { person: "Kamla ji", what: "BP follow-up · NCD", time: "8:40" }
+  { person: "Pooja", what: "New pregnancy registered", time: "9:18" },
+  { person: "Shobha ji", what: "BP follow-up · NCD", time: "8:40" }
 ];
 var DONE_TIMES = ["9:24", "10:42", "11:58", "12:40"];
 
 var WEEK = [
-  { person: "Meena", detail: "BP check at sub-centre", when: "Fri 27 Nov", bar: "#E0A32E" },
-  { person: "Golu", detail: "Child visit · 9 months", when: "Sun 29 Nov", bar: "#3B6BE0" },
-  { person: "Harish ji", detail: "Screening day · BP and sugar", when: "Thu 3 Dec", bar: "#3B6BE0" },
-  { person: "Ramesh", detail: "TB weekly follow-up", when: "Thu 3 Dec", bar: "#7B6BC9" },
-  { person: "Rekha Devi", detail: "Newborn Day 14", when: "Fri 4 Dec", bar: "#D93F55" }
+  { person: "Sakshi Verma", detail: "BP check at sub-centre", when: "Mon 2 Dec", bar: "#E0A32E" },
+  { person: "Golu", detail: "Child visit · 9 months", when: "Sat 30 Nov", bar: "#3B6BE0" },
+  { person: "Harish ji", detail: "Screening day · BP and sugar", when: "Tue 3 Dec", bar: "#3B6BE0" },
+  { person: "Ramesh", detail: "TB weekly follow-up", when: "Fri 6 Dec", bar: "#7B6BC9" },
+  { person: "Meena Sharma", detail: "Newborn Day 14", when: "Wed 4 Dec", bar: "#D93F55" }
 ];
 var OVERDUE = [
   { person: "Lakshmi", detail: "Pregnancy · second Td dose", when: "3 days overdue", bar: "#D93F55" },
@@ -212,7 +212,7 @@ var PROFILE_ACTIONS = [
 var CREATED_IN = ["Household line list", "NCD family folder", "Eligible couple register", "RCH, via ANM", "Shaishav child profile"];
 
 var CHAT_QA = [
-  ["Which visits are due this week?", "6 visits: Meena's BP check (27 Nov), Golu's 9-month visit (29 Nov), Harish ji's screening, Ramesh's TB follow-up and Sita's first check-up (3 Dec), and Rekha's Day 14 visit (4 Dec).", "Your visit schedule"],
+  ["Which visits are due this week?", "Today: Meena Sharma (newborn Day 7), Harish ji (CBAC), Ramesh (TB follow-up) and Savita Kumari (first newborn visit). Sat 30 Nov: Golu's 9-month visit. Mon 2 Dec: Sakshi Verma's BP check. Tue 3 Dec: Savita's Day 7 visit and the screening day. Fri 6 Dec: Meena Sharma's Day 14 and Ramesh's weekly TB visit.", "Your visit schedule"],
   ["A newborn has fever. What should I do?", "Fever or a cold body in a newborn is a danger sign. Keep the baby warm against the mother, keep breastfeeding, and refer to the PHC the same day.", "MoHFW newborn home visit job aid"],
   ["How much do I get for newborn visits?", "₹250 per newborn once all scheduled home visits are done: 6 visits for a hospital birth, 7 for a home birth. You have 3 newborns in progress.", "NHM ASHA incentive list"],
   ["What are the danger signs in pregnancy?", "Heavy bleeding, high fever, breathlessness, severe headache, blurred vision, labour pain over 12 hours, or water breaking without labour pain. Refer the same day.", "MCP card"]
@@ -220,7 +220,7 @@ var CHAT_QA = [
 var CHAT_HELLO = "Namaste Sunita. Ask me anything about visits, danger signs, schedules or incentives.";
 
 var PAST_RECORDS = [
-  { person: "Kamla ji", type: "NCD follow-up · Today 8:40", mono: "NCD", soft: "#DCE6FF", accent: "#13286E",
+  { person: "Shobha ji", type: "NCD follow-up · Today 8:40", mono: "NCD", soft: "#DCE6FF", accent: "#13286E",
     collected: ["BP 150/95", "Medicine daily", "No dizziness"], dests: [["NCD app (CPHC)", "Synced"], ["NCD screening sheet", "Synced"], ["WhatsApp · CHO", "Posted"]], docs: "NCD register" },
   { person: "Pooja", type: "New pregnancy · Yesterday", mono: "PG", soft: "#FFEBC7", accent: "#6B4A00",
     collected: ["2 months", "First child", "ABHA consent"], dests: [["RCH via ANMOL", "Waiting for ANM"], ["Eligible couple register", "Synced"], ["ABHA consent", "Recorded"]], docs: "ANC register, MCP card" }
@@ -325,20 +325,20 @@ var INCENTIVES = [
 ];
 // Which incentives each visit counts toward. "need" = items that must be captured in the visit.
 var VISIT_INC = {
-  nb: [{ inc: "hbnc", st: "waiting", note: "This is visit 3 of 6. ₹250 is paid once all 6 are checked." }],
+  nb: [{ inc: "hbnc", st: "waiting", note: "₹250 is paid once all 6 newborn visits (Day 3 to Day 42) are checked." }],
   pg: [{ inc: "anc", st: "building", note: "Counts toward ₹300 once her ANC check-ups are done." },
        { inc: "epmsma", st: "waiting", need: ["swelling", "headache"], note: "Swelling with headache is high risk. Take her to the PHC for E-PMSMA: ₹300 + ₹100 a visit." },
        { inc: "ifa", st: "waiting", need: ["ifa"], note: "Restart her IFA tablets; ₹50 a month when she takes them." }],
   ncd: [{ inc: "cbac", st: "waiting", need: ["age"], note: "₹10 for this CBAC form." },
         { inc: "tbinf", st: "building", need: ["cough"], note: "Cough and night sweats: refer for a TB test. ₹500 if TB is confirmed." },
         { inc: "ncdfu", st: "building", need: ["family"], note: "Score 7: refer for a BP and sugar check. ₹50 once treatment starts." }],
-  tb: [{ inc: "tbcure", st: "building", note: "Each weekly visit counts. ₹1,000 when Ramesh completes treatment." },
+  tb: [{ inc: "tbcure", st: "building", note: "Each weekly visit counts. ₹1,000 when he completes treatment." },
        { inc: "tbbank", st: "waiting", need: ["payment"], note: "His ₹500 payment has not come. Seed his bank details in Ni-kshay: ₹50." }]
 };
 var EARN_STATIC = [
-  { who: "Rekha Devi", what: "Newborn and mother home visits (HBNC)", amt: 250, st: "waiting", when: "today", time: "Today", approver: "ANM Kavita", note: "This is visit 3 of 6. ₹250 is paid once all 6 are checked." },
-  { who: "Kamla ji", what: "Follow-up of BP treatment", amt: 50, st: "approved", when: "today", time: "Today 8:40", note: "In the next payment" },
-  { who: "Savita", what: "Facilitating delivery in a hospital (JSY)", amt: 300, st: "waiting", when: "today", time: "Today 8:05", approver: "MO, PHC", note: "MO checks the delivery record at the PHC" },
+  { who: "Rekha Devi", what: "Newborn and mother home visits (HBNC)", amt: 250, st: "waiting", when: "today", time: "Yesterday", approver: "ANM Kavita", note: "All 6 visits done yesterday (Day 42). ANM checks the visit cards." },
+  { who: "Shobha ji", what: "Follow-up of BP treatment", amt: 50, st: "approved", when: "today", time: "Yesterday", note: "In the next payment" },
+  { who: "Savita Kumari", what: "Facilitating delivery in a hospital (JSY)", amt: 300, st: "waiting", when: "today", time: "26 Nov", approver: "MO, PHC", note: "MO checks the delivery record at the PHC" },
   { who: "Pooja", what: "ABHA ID created and seeded", amt: 10, st: "waiting", when: "week", time: "Yesterday", approver: "ANM Kavita", note: "ANM confirms the ABHA ID in RCH" },
   { who: "Golu", what: "Full immunisation of a child under 1", amt: 100, st: "approved", when: "week", time: "Tue 24 Nov", note: "In the next payment" },
   { who: "Ward 4 VHND", what: "Mobilising and attending VHND", amt: 200, st: "approved", when: "week", time: "Mon 23 Nov", note: "In the next payment" },
@@ -436,25 +436,40 @@ function itemTopics(visitId, text) {
   return hits.map(function (h) { return h.id; });
 }
 
-/* ---------- Final design (Final-Final-Version in Figma): households, today, demo stories, forms ---------- */
+/* ---------- Final design: one connected cast ----------
+ * Every household has one visit, and the same names are used on Home, the map,
+ * Visits, Before the visit, the transcript, the forms, the saved screen and Earnings.
+ *   Meena Sharma   newborn (baby Raghav), Day 7       Sharma family, Ward 2
+ *   Harish ji      CBAC screening, 52                 Ward 3
+ *   Ramesh         TB follow-up, month 3              Ward 3
+ *   Savita Kumari  newborn (baby girl), Day 5         Ward 4
+ *   Sakshi Verma   pregnancy, 7 months · Kunal Yadav CBAC · Mohan Lal TB    (can be added)
+ * Yesterday: Rekha Devi (newborn, last of 6 visits), Pooja (pregnancy registered), Shobha ji (BP follow-up).
+ */
 (function () {
   function cloneVisit(base, map) { var s = JSON.stringify(base); Object.keys(map).forEach(function (k) { s = s.split(k).join(map[k]); }); return JSON.parse(s); }
-  var nb = VISITS[0], pg = VISITS[1], ncd = VISITS[2], tb = VISITS[3];
+  var ncd = VISITS[2], tb = VISITS[3];
+  // Pregnancy: Sakshi Verma (the earlier screens called her Meena, which clashed with Meena Sharma).
+  var pg = cloneVisit(VISITS[1], { "Meena": "Sakshi", "27 November": "2 December", "27 Nov": "2 Dec", "kal BP dekhengi": "Monday ko BP dekhengi", "tomorrow morning": "on Monday morning" });
+  pg.person = "Sakshi Verma"; VISITS[1] = pg;
+  pg.members = [{ ini: "SV", name: "Sakshi Verma", form: 1 }, { ini: "AV", name: "Amit Verma", form: 2 }];
 
-  // Newborn visit: the story in the design (Hinglish notes, chips as "Item: value").
-  nb.lastNotes = ["Baby 2.5 kg, feeding well, cord clean.", "Rekha ko shaam me bukhar tha."];
-  nb.lastDate = "23 Nov · Day 3";
-  nb.decided = "Check Rekha's temperature today";
+  // Newborn: Meena Sharma and baby Raghav (was Rekha Devi in the earlier screens).
+  var nb = cloneVisit(VISITS[0], { "Rekha Devi": "Meena Sharma", "Rekha": "Meena", "4 December": "6 December", "4 Dec": "6 Dec", "visit 3 of 6": "visit 2 of 6", "Day 3 · 23 Nov": "Day 3 · 25 Nov" });
+  VISITS[0] = nb;
+  nb.lastNotes = ["Baby 2.5 kg, feeding well, cord clean.", "Meena ko shaam me bukhar tha."];
+  nb.lastDate = "25 Nov · Day 3";
+  nb.decided = "Check Meena's temperature today";
   var sv = { weight: "2.6 kg", temp: "98.4°F", feed: "8–10 times a day", latch: "Good attachment", cord: "Oil being applied", eyes: "Mild discharge", skin: "Not yellow", mtemp: "About 99°F", bleed: "Reducing" };
   Object.keys(sv).forEach(function (k) { nb.items[k].sv = sv[k]; });
   nb.checkOrder = ["weight", "temp", "feed", "latch", "cord", "eyes", "skin", "mtemp", "bleed"];
   nb.demo = [
-    { who: "Sunita", me: true, text: "Namaste Rekha ji, pichhli baar aapko bukhaar tha, ab kaisa hai?", caps: [], asks: ["mtemp"] },
+    { who: "Sunita", me: true, text: "Namaste Meena ji, pichhli baar aapko bukhaar tha, ab kaisa hai?", caps: [], asks: ["mtemp"] },
     { who: "Family", text: "Ab theek hai didi, 99 ke aas paas hai", caps: ["mtemp"] },
-    { who: "Sunita", me: true, text: "Bachche ka wajan kitna hai?", caps: [], asks: ["weight"] },
+    { who: "Sunita", me: true, text: "Raghav ka wajan kitna hai?", caps: [], asks: ["weight"] },
     { who: "Family", text: "Do kilo chhe sau gram", caps: ["weight"] },
     { who: "Sunita", me: true, text: "Naal par kuch lagate ho?", caps: [], asks: ["cord"] },
-    { who: "Family", text: "Haan thoda tel lagate hain", caps: ["cord"] },
+    { who: "Family", text: "Haan, Shanti ji thoda tel lagati hain", caps: ["cord"] },
     { who: "Sunita", me: true, text: "Aankh mein kichad to nahi aata?", caps: [], asks: ["eyes"] },
     { who: "Unclear", text: "… [shor / too quiet] …", caps: [], noisy: true },
     { who: "Sunita", me: true, text: "Shor mein sunai nahi diya. Ek baar phir boliye?", caps: [], asks: [] },
@@ -465,52 +480,97 @@ function itemTopics(visitId, text) {
     { who: "Family", text: "Haan didi, achhe se pakad raha hai", caps: ["latch"] },
     { who: "Sunita", me: true, text: "Hatheli aur talwe dikhaiye, peele to nahi?", caps: [], asks: ["skin"] },
     { who: "Family", text: "Nahi, saaf hain", caps: ["skin"] },
-    { who: "Sunita", me: true, text: "Bachche ka taapman 98.4 hai, theek hai.", caps: ["temp"], asks: ["temp"] },
+    { who: "Sunita", me: true, text: "Raghav ka taapman 98.4 hai, theek hai.", caps: ["temp"], asks: ["temp"] },
     { who: "Sunita", me: true, text: "Aur khoon ab kam hua?", caps: [], asks: ["bleed"] },
     { who: "Family", text: "Haan, khoon ab kam hai", caps: ["bleed"] }
   ];
-  nb.members = [{ ini: "RD", name: "Rekha Devi", form: 0 }, { ini: "SP", name: "Parveshwar", form: 3 }, { ini: "KJ", name: "Kamla ji", form: 2 }];
+  nb.members = [{ ini: "MS", name: "Meena Sharma", form: 0 }, { ini: "PS", name: "Parveshwar Sharma", form: 3 }, { ini: "SS", name: "Shanti Sharma", form: 2 }];
   nb.forms = [
     { tag: "Member 1  ·  New Born ", name: "Raghav Sharma", fields: [["Age", "7 days"], ["Weight", "weight", "2.6 kg"], ["Feeding Schedule", "feed", "8-10 Times a day"], ["Latching on Breast", "latch", "Good Attachment"], ["Cord", "cord", "Oil being applied"], ["Eyes", "eyes", "Mild Discharge"], ["Color Palm and Soles", "skin", "Normal"]],
       summary: "Healthy weight and normal palms. Latching is good. Need to pay attention to mild discharge from eyes and oil application on the cord.", chips: ["HBNC", "U-WIN"] },
-    { tag: "Member 2  ·  Mother", name: "Rekha Devi", fields: [["Age", "24 years"], ["Weight", "61 kg"], ["Rekha’s Temperature", "mtemp", "About 99°F, settling"], ["Rekha's bleeding", "bleed", "Reducing"]],
+    { tag: "Member 2  ·  Mother", name: "Meena Sharma", fields: [["Age", "24 years"], ["Weight", "61 kg"], ["Meena’s Temperature", "mtemp", "About 99°F, settling"], ["Meena's bleeding", "bleed", "Reducing"]],
       summary: "Healthy post partum recovery. Fever is better since the last visit and bleeding has reduced. Feet swelling is better. If fever returns, refer to PHC.", chips: ["HBNC", "U-WIN"] }
   ];
+  nb.remind = "Saathi will remind you about the Day 14 visit on 6 December.";
 
-  // More households that can be added to today's visits.
-  VISITS.push(cloneVisit(nb, { "Rekha Devi": "Savita", "Rekha": "Savita", "Day 7": "Day 5", "visit 3 of 6": "visit 2 of 6", "7 days": "5 days", "Raghav Sharma": "Baby of Savita" }));   // 4
-  VISITS.push(cloneVisit(pg, { "Meena": "Sakshi" }));                                    // 5
-  VISITS.push(cloneVisit(ncd, { "Harish ji": "Kunal", "Harish": "Kunal" }));              // 6
-  VISITS.push(cloneVisit(tb, { "Ramesh": "Raju" }));                                      // 7
-  VISITS.push(cloneVisit(pg, { "Meena": "Sita", "7 months": "3 months", "Second pregnancy": "First pregnancy" }));  // 8 · Sita Pandey
-  VISITS[8].person = "Sita Pandey";
+  // Harish ji and Ramesh keep their own data.
+  ncd.members = [{ ini: "HJ", name: "Harish ji", form: 2 }, { ini: "SD", name: "Sarla Devi", form: 2 }];
+  tb = cloneVisit(tb, { "3 December": "6 December", "3 Dec": "6 Dec" }); VISITS[3] = tb;
+  tb.members = [{ ini: "RM", name: "Ramesh", form: 3 }, { ini: "GK", name: "Geeta", form: 3 }];
+
+  // Savita Kumari: her newborn daughter, Day 5. She had a hospital delivery (JSY in Earnings).
+  var sav = cloneVisit(nb, { "2.6 kg": "2.7 kg", "2.6 kilo": "2.7 kilo", "Meena Sharma": "Savita Kumari", "Meena": "Savita", "Day 7": "Day 3", "visit 2 of 6": "visit 1 of 6", "7 days": "3 days", "Baby boy": "Baby girl", "Raghav Sharma": "Munni Kumari", "Raghav ka": "Munni ka", "Raghav": "Munni", "Parveshwar Sharma": "Ravi Kumar", "Shanti Sharma": "Lalita Devi", "Shanti ji": "Lalita ji", "achhe se pakad raha": "achhe se pakad rahi", "doodh peeta": "doodh peeti", "Day 14": "Day 7", "6 December": "3 December", "6 Dec": "3 Dec", "Fever is better since the last visit and bleeding has reduced. Feet swelling is better.": "Mild temperature after coming home, bleeding is reducing." });
+  sav.detail = "Baby girl, 3 days · visit 1 of 6";
+  sav.lastNotes = ["Hospital delivery on 26 Nov at CHC, baby 2.7 kg.", "Discharged 28 Nov. First home visit today."];
+  sav.lastDate = "28 Nov · Discharge"; sav.lastWhen = "Discharge · 28 Nov";
+  sav.decided = "Check feeding and the cord on the first visit";
+  sav.demo[0] = { who: "Sunita", me: true, text: "Namaste Savita ji, ghar aakar kaisa lag raha hai? Bukhaar to nahi?", caps: [], asks: ["mtemp"] };
+  sav.demo[1] = { who: "Family", text: "Halka sa hai didi, 99 ke aas paas", caps: ["mtemp"] };
+  sav.demo[3] = { who: "Family", text: "Do kilo saat sau gram", caps: ["weight"] };
+  sav.items.weight.sv = "2.7 kg"; sav.forms[0].fields[1] = ["Weight", "weight", "2.7 kg"];
+  sav.members = [{ ini: "SK", name: "Savita Kumari", form: 0 }, { ini: "RK", name: "Ravi Kumar", form: 3 }, { ini: "LD", name: "Lalita Devi", form: 2 }];
+  sav.remind = "Saathi will remind you about the Day 7 visit on 3 December.";
+  sav.doneLine = "\"Savita ka pehla visit save ho gaya.\" Saathi will remind you on 3 December."; sav.next = "Day 7 · 3 Dec"; sav.claim = "Newborn visit 1 of 6";
+  sav.forms[1].fields[0] = ["Age", "22 years"]; sav.forms[1].fields[1] = ["Weight", "54 kg"];
+  VISITS.push(sav);                                                                                   // 4
+  VISITS.push(pg);     // 5
+  var kun = cloneVisit(ncd, { "Harish ji": "Kunal Yadav", "Harish": "Kunal", "52 years": "46 years", "HH-0142": "HH-0207" }); kun.members = [{ ini: "KY", name: "Kunal Yadav", form: 2 }]; VISITS.push(kun);   // 6
+  var moh = cloneVisit(tb, { "Ramesh": "Mohan Lal", "since August": "since October", "month 3": "month 2", "Month 3": "Month 2" }); moh.members = [{ ini: "ML", name: "Mohan Lal", form: 3 }]; VISITS.push(moh);                              // 7
+  VISITS.forEach(function (v) { if (!v.lastDate) v.lastDate = v.lastWhen.split(" · ").reverse().join(" · "); });
 })();
+
+// A household registered by voice becomes a real visit with its own names.
+function visitForNewFamily(p) {
+  var preg = p.members.filter(function (m) { return m.preg; })[0];
+  var base = preg ? VISITS[1] : VISITS[2];
+  var who = preg ? preg.full : (p.head || "New family");
+  var first = who.split(" ")[0];
+  var v = JSON.parse(JSON.stringify(base).split(preg ? "Sakshi" : "Harish ji").join(first).split("pehle bhi kiya tha").join("ghar ke paas hi").split("Second pregnancy").join("First pregnancy"));
+  v.person = who;
+  v.typeLabel = preg ? "Pregnancy visit · " + preg.preg + (preg.preg === 1 ? " month" : " months") : "NCD screening · CBAC";
+  v.detail = preg ? "First pregnancy check-up · registered today" : "Registered today";
+  v.lastNotes = ["Registered today: " + p.members.length + " members, " + (p.address || "address to confirm") + "."];
+  if (preg) v.lastNotes.push(first + " ka " + preg.preg + " mahine ka garbh hai, aakhri mahwari ki tareekh pata karni hai.");
+  v.lastDate = "Today · Registration";
+  v.decided = p.ask ? "Ask " + p.ask.replace(", to fix her due date", "") : "Do the CBAC form for " + first;
+  v.members = p.members.slice(0, 4).map(function (m) { return { ini: m.ini, name: m.full, form: m.preg ? 1 : (m.age < 6 ? 0 : 2) }; });
+  v.remind = "Saathi will remind you about " + first + "'s check-up on 3 December.";
+  return v;
+}
 
 var FORM_OPTIONS = ["Bacche Ki Sehat (HBNC / U-WIN)", "Garbhwati Mahila (ANC / RCH)", "30+ Bimari Jaanch (NCD / CBAC)", "TB / Bukhaar Follow-up (Ni-kshay)"];
 var FORM_OF_TYPE = { nb: 0, pg: 1, ncd: 2, tb: 3 };
 
+// Households. The list subtitle is always the visit's own type, so names and visits never disagree.
+// x, y: the house on the Home map (route card coordinates).
 var HOUSEHOLDS = [
-  { id: "meena", name: "Meena Sharma", sub: "New Born Checkup · First Visit", seen: "Visited Yesterday", vi: 0 },
-  { id: "harish", name: "Harish ji", sub: "Heart Check up ·  Follow-Up", seen: "Visited Yesterday", vi: 2 },
-  { id: "ramesh", name: "Ramesh", sub: "TB · Follow-Up", seen: "Visited Yesterday", vi: 3 },
-  { id: "savita", name: "Savita", sub: "New Born Checkup · Day 5", seen: "Visited 2 day ago", vi: 4 },
-  { id: "sakshi", name: "Sakshiji", sub: "Pregnancy Checkup · 7 months", seen: "Visited 2 days ago", vi: 5 },
-  { id: "kunal", name: "Kunal", sub: "Heart Check up ·  Follow-Up", seen: "Visited 2 days ago", vi: 6 },
-  { id: "raju", name: "Raju", sub: "TB · Follow-Up", seen: "Visited 3 days ago ", vi: 7 }
+  { id: "meena", vi: 0, seen: "Visited 25 Nov", x: 144, y: 190, node: "D", near: "Main Road, near the Nawadkar Aali corner" },
+  { id: "harish", vi: 2, seen: "Visited in June", x: 229, y: 150, node: "J", near: "Main Road junction, below Kaalbhairavnath Mandir" },
+  { id: "ramesh", vi: 3, seen: "Visited 19 Nov", x: 228, y: 262, node: "N", near: "Lane off Marathi Shala Road" },
+  { id: "savita", vi: 4, seen: "Discharged 28 Nov", x: 300, y: 243, node: "Q", near: "Marathi Shala Road" },
+  { id: "sakshi", vi: 1, seen: "Visited 26 Oct", x: 60, y: 166, node: "R", near: "Jadhav Ali Road" },
+  { id: "kunal", vi: 6, seen: "Visited 3 weeks ago", x: 244, y: 112, node: "K", near: "North road, past the mandir" },
+  { id: "mohan", vi: 7, seen: "Visited 19 Nov", x: 165, y: 215, node: "C", near: "Behind the Nawadkar Aali houses" }
 ];
+HOUSEHOLDS.forEach(function (h) { h.name = VISITS[h.vi].person; h.sub = VISITS[h.vi].typeLabel; });
+// Village lanes traced from the map (route card coordinates). Routes follow these, not straight lines.
+var MAP_START = { x: 95, y: 284, node: "A" };   // Sunita's home at Chandani chowk, where the day starts
+var MAP_NODES = { A: [95, 284], B: [101, 272], C: [125, 222], D: [140, 190], E: [100, 178], F: [92, 172], R: [60, 166], G: [24, 160], H: [20, 214], I: [60, 218], S: [92, 220],
+  P: [186, 181], J: [228, 158], T: [231, 128], K: [232, 100], L: [252, 188], Q: [300, 243], M: [320, 265], N: [228, 262], O: [285, 287] };
+var MAP_EDGES = ["AB", "BC", "CD", "DE", "EF", "FR", "RG", "GH", "HI", "IS", "SC", "DP", "PJ", "JT", "TK", "JL", "LQ", "QM", "LN", "NO"];
+var MAP_M_PER_PX = 3.5;   // about 3.5 metres per map pixel
+var MAP_WALK_M_PER_MIN = 70;
 var TODAY = ["meena", "harish", "ramesh", "savita"];
 var DAYS = [
-  { d: "Thu", n: "28", label: "Thu, 28-Nov-2026", list: [["Rekha Devi", "Newborn visit · Day 7 · done"], ["Savita", "Newborn Day 5 · danger sign referred"], ["Kamla ji", "BP follow-up · NCD · done"]] },
+  { d: "Thu", n: "28", label: "Thu, 28-Nov-2026", list: [["Rekha Devi", "Newborn visit · Day 42 · done"], ["Pooja", "New pregnancy registered · done"], ["Shobha ji", "BP follow-up · NCD · done"]] },
   { d: "Fri", n: "29", label: "Fri, 29-Nov-2026", today: true },
   { d: "Sat", n: "30", label: "Sat, 30-Nov-2026", list: [["Golu", "Child visit · 9 months"]] },
   { d: "Sun", n: "1", label: "Sun, 01-Dec-2026", list: [] },
-  { d: "Mon", n: "2", label: "Mon, 02-Dec-2026", list: [["Ramdas Pandey", "CBAC screening"], ["Kamla Pandey", "CBAC screening"]] },
-  { d: "Tue", n: "3", label: "Tue, 03-Dec-2026", list: [["Harish ji", "Screening day · BP and sugar"], ["Ramesh", "TB weekly follow-up"], ["Sita Pandey", "First pregnancy check-up"], ["Aarav Pandey", "MR dose 2"]] },
-  { d: "Wed", n: "4", label: "Wed, 04-Dec-2026", list: [["Rekha Devi", "Newborn Day 14"]] }
+  { d: "Mon", n: "2", label: "Mon, 02-Dec-2026", list: [["Sakshi Verma", "BP check at sub-centre"]] },
+  { d: "Tue", n: "3", label: "Tue, 03-Dec-2026", list: [["Savita Kumari", "Newborn visit · Day 7"], ["Harish ji", "Screening day · BP and sugar"]] },
+  { d: "Wed", n: "4", label: "Wed, 04-Dec-2026", list: [["Bablu", "Child · measles-rubella dose"]] }
 ];
-var DONE_YESTERDAY = [["Rekha Devi", "Newborn visit · Day 7", "10:16 AM"], ["Savita", "Newborn Day 5 · danger sign referred", "9:18 AM"], ["Kamla ji", "BP follow-up · NCD", "8:25AM"]];
-// Map pins on the route card (positions from the design, card coordinates).
-var ROUTE_PINS = { meena: { lx: 115, ly: 131, px: 132, py: 159 }, harish: { lx: 200, ly: 99, px: 217, py: 127 }, ramesh: { lx: 198, ly: 204, px: 215, py: 232 } };
+var DONE_YESTERDAY = [["Rekha Devi", "Newborn visit · Day 42 · last visit", "10:16 AM"], ["Pooja", "New pregnancy registered", "9:18 AM"], ["Shobha ji", "BP follow-up · NCD", "8:25 AM"]];
 
 var NH_DEMO = [
   { me: true, text: "Namaste, main Sunita hoon, ASHA didi. Aapke ghar ka pata aur parivaar ka naam bataiye?" },

@@ -66,7 +66,7 @@
         <div style="position:relative;width:390px;height:323px;background:linear-gradient(145.6deg,#3B6BE0 14.6%,#2D54B2 93.1%);border-radius:0 0 34px 34px;box-shadow:0 0 35.8px rgba(46,36,128,0.25);overflow:hidden">
           <img class="float" src="img/walk.webp" alt="" style="position:absolute;left:-65px;top:124px;width:453px;height:274px">
           <span class="row t17 w7" style="position:absolute;left:18px;top:52px;width:44px;height:44px;border-radius:22px;background:#FFD1CE;justify-content:center;color:#1B1F3B">S</span>
-          <span class="t11 w4 nw" style="position:absolute;left:74px;top:54px;color:#FFFFFF">Thursday, 26 Nov</span>
+          <span class="t11 w4 nw" style="position:absolute;left:74px;top:54px;color:#FFFFFF">Friday, 29 Nov</span>
           <span class="t17 w6 nw" style="position:absolute;left:74px;top:70px;color:#FFFFFF">Namaste, Sunita</span>
           <button type="button" aria-label="Notifications, 1 new" class="row" style="position:absolute;left:328px;top:52px;width:44px;height:44px;border-radius:22px;background:rgba(255,255,255,0.30);justify-content:center"><svg width="22" height="22"><use href="#i-bell"></use></svg></button>
           <span style="position:absolute;left:359px;top:50px;width:15px;height:15px;border-radius:50%;background:#FFEBC7"></span>
@@ -104,20 +104,29 @@
             <span class="t12 w4 mut nw" style="position:absolute;left:17px;top:39px">{{ route.sub }}</span>
             <span class="t12 w5 nw row" style="position:absolute;left:233px;top:13px;height:26px;padding:0 13px;border-radius:12px;background:#CEDAF7;color:#13286E">{{ route.summary }}</span>
             <img src="img/map.webp" alt="Map of today's walking route" style="position:absolute;left:-9px;top:69px;width:372px;height:258px">
-            <sc-if value="{{ route.hasRoute }}">
-              <svg width="354" height="327" style="position:absolute;left:0;top:0;pointer-events:none" aria-hidden="true"><path d="M95 284 L104 271 L111 259 L120 244 L128 228 L135 212 L141 196 L144 186" stroke="#1B3FA8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"></path></svg>
-              <span class="pulse" style="position:absolute;left:120px;top:165px;width:49px;height:49px;border-radius:50%;background:rgba(40,82,162,0.22)"></span>
-              <span style="position:absolute;left:132px;top:177px;width:25px;height:25px;border-radius:50%;background:rgba(40,82,162,0.46)"></span>
-            </sc-if>
-            <span style="position:absolute;left:88px;top:277px;width:14px;height:14px;border-radius:50%;background:#3B6BE0;box-shadow:0 0 0 3px #FFFFFF"></span>
+            <svg width="354" height="327" style="position:absolute;left:0;top:0;pointer-events:none" aria-hidden="true">
+              <sc-for list="{{ route.legs }}" as="g">
+                <sc-if value="{{ g.later }}"><path d="{{ g.d }}" class="leg-later" stroke="#1B3FA8" stroke-opacity="0.55" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 7" fill="none"></path></sc-if>
+                <sc-if value="{{ g.next }}">
+                  <path d="{{ g.d }}" stroke="#1B3FA8" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" fill="none"></path>
+                  <path d="{{ g.d }}" class="leg-flow" stroke="#FFFFFF" stroke-opacity="0.85" stroke-width="2" stroke-linecap="round" stroke-dasharray="1 11" fill="none"></path>
+                </sc-if>
+              </sc-for>
+            </svg>
+            <sc-for list="{{ route.ticks }}" as="t">
+              <span class="t11 w6 nw map-done-label" style="position:absolute;left:{{ t.lx }}px;top:{{ t.ly }}px">{{ t.name }}</span>
+              <span class="map-done" role="img" aria-label="{{ t.name }}: visit done" style="position:absolute;left:{{ t.x }}px;top:{{ t.y }}px"><svg width="14" height="14"><use href="#i-check-w"></use></svg></span>
+            </sc-for>
             <sc-for list="{{ route.pins }}" as="p">
-              <button type="button" onClick="{{ p.open }}" aria-label="Stop {{ p.n }}: {{ p.name }}" class="t11 w6 ink nw row" style="position:absolute;left:{{ p.lx }}px;top:{{ p.ly }}px;height:20px;padding:0 8px;border-radius:10px;background:#FFFFFF;justify-content:center">{{ p.name }}</button>
-              <button type="button" onClick="{{ p.open }}" aria-hidden="true" tabindex="-1" style="position:absolute;left:{{ p.px }}px;top:{{ p.py }}px;width:24px;height:31px">
+              <button type="button" onClick="{{ p.open }}" aria-label="Stop {{ p.n }}: {{ p.name }}" class="t11 w6 nw row map-label" style="position:absolute;left:{{ p.lx }}px;top:{{ p.ly }}px;background:{{ p.labelBg }};color:{{ p.labelFg }}">{{ p.name }}</button>
+              <button type="button" onClick="{{ p.open }}" aria-hidden="true" tabindex="-1" class="map-pin" style="position:absolute;left:{{ p.px }}px;top:{{ p.py }}px;width:24px;height:31px">
                 <svg width="24" height="31" style="position:absolute;left:0;top:0"><use href="#pin"></use></svg>
                 <span class="t11 w7" style="position:absolute;left:0;top:4px;width:24px;text-align:center;color:#FFFFFF">{{ p.n }}</span>
               </button>
             </sc-for>
-            <button type="button" onClick="{{ route.nav }}" class="row t16 w6" style="position:absolute;left:171px;top:279px;width:170px;height:35px;border-radius:20px;background:#6C90E8;color:#FFFFFF;justify-content:center;gap:6px;line-height:16px">Start Navigation <svg width="16" height="16"><use href="#i-chev-w"></use></svg></button>
+            <span class="pulse map-you-pulse" style="left:{{ route.pulseX }}px;top:{{ route.pulseY }}px"></span>
+            <span class="map-you" role="img" aria-label="You are here" style="left:{{ route.youX }}px;top:{{ route.youY }}px"></span>
+            <button type="button" onClick="{{ route.nav }}" class="row t16 w6" style="position:absolute;left:171px;top:279px;width:170px;height:35px;border-radius:20px;background:#6C90E8;color:#FFFFFF;justify-content:center;gap:6px;line-height:16px">{{ route.navLabel }} <svg width="16" height="16"><use href="#i-chev-w"></use></svg></button>
           </div>
 
           <sc-if value="{{ hasDoneToday }}">
