@@ -12,7 +12,7 @@ function getEnv() {
   return {
     key: (process.env.SARVAM_API_KEY || "").trim(),
     model: (process.env.SARVAM_STT_MODEL || "saaras:v4").trim(),
-    mode: (process.env.SARVAM_STT_MODE || "codemix").trim(),
+    mode: (process.env.SARVAM_STT_MODE || "translit").trim(),
     url: (process.env.SARVAM_STT_URL || "https://api.sarvam.ai/speech-to-text").trim()
   };
 }

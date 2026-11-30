@@ -13,7 +13,7 @@ services:
       - PORT=3000
       - SARVAM_API_KEY=${SARVAM_API_KEY:-}
       - SARVAM_STT_MODEL=${SARVAM_STT_MODEL:-saaras:v4}
-      - SARVAM_STT_MODE=${SARVAM_STT_MODE:-codemix}
+      - SARVAM_STT_MODE=${SARVAM_STT_MODE:-translit}
       - OPENAI_API_KEY=${OPENAI_API_KEY:-}
       - OPENAI_MODEL=${OPENAI_MODEL:-gpt-4o-mini}
     restart: unless-stopped

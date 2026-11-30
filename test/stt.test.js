@@ -35,7 +35,7 @@ test("stt.config reports Sarvam model when SARVAM_API_KEY is set", () => {
     const cfg = stt.config();
     assert.strictEqual(cfg.stt, true);
     assert.strictEqual(cfg.sttProvider, "Sarvam saaras:v4");
-    assert.strictEqual(cfg.sttMode, "codemix");
+    assert.strictEqual(cfg.sttMode, "translit");
   } finally {
     if (prevKey === undefined) delete process.env.SARVAM_API_KEY; else process.env.SARVAM_API_KEY = prevKey;
     if (prevModel === undefined) delete process.env.SARVAM_STT_MODEL; else process.env.SARVAM_STT_MODEL = prevModel;
@@ -82,7 +82,7 @@ test("stt.transcribe sends multipart form to Sarvam and returns transcript", asy
     assert.strictEqual(seenHeaders["api-subscription-key"], "test-sarvam-key");
     assert.ok(seenBody instanceof FormData);
     assert.strictEqual(seenBody.get("model"), "saaras:v4");
-    assert.strictEqual(seenBody.get("mode"), "codemix");
+    assert.strictEqual(seenBody.get("mode"), "translit");
     assert.strictEqual(seenBody.get("language_code"), "hi-IN");
     assert.strictEqual(res.transcript, "Wajan 2.6 kilo hai");
     assert.strictEqual(res.provider, "sarvam");
