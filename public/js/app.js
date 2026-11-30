@@ -556,7 +556,8 @@
           edit: function () { if (ed) { self.kbDone(); return; } self.openKb({ kind: "prof", key: pk, label: "Member details", text: shown }); } };
       }),
       okBg: s.verified === true ? "#3B6BE0" : "#DCE6FF", okFg: s.verified === true ? "#FFFFFF" : "#1B3FA8",
-      noBg: s.verified === false ? "#8C2F39" : "#DCE6FF", noFg: s.verified === false ? "#FFFFFF" : "#1B3FA8",
+      noBg: s.verified === false ? "#D93F55" : "#DCE6FF", noFg: s.verified === false ? "#FFFFFF" : "#1B3FA8",
+      isYes: s.verified === true, isNo: s.verified === false,
       yes: function () { self.setState({ verified: true }); }, no: function () { self.setState({ verified: false }); },
       registered: REGISTERED_IN.map(function (t) { return { t: t }; })
     };
@@ -602,6 +603,8 @@
         rowBg: rec ? "#EEF2FC" : "#F7F9FF", rowBorder: rec ? "#9DB5F5" : "#C9D3EE",
         pick: function () { var mf = Object.assign({}, s.mforms); var cur = Object.assign({}, mf[sheetK] || {}); cur[i] = !cur[i]; mf[sheetK] = cur; self.setState({ mforms: mf }); } };
     });
+    // Recommended forms for this member always come first; the rest keep their usual order.
+    formOpts = formOpts.filter(function (o) { return o.rec; }).concat(formOpts.filter(function (o) { return !o.rec; }));
     var closeSheet = function () {
       var picked = Object.keys(s.mforms[sheetK] || {}).filter(function (i) { return s.mforms[sheetK][i]; }).length > 0;
       var ms = Object.assign({}, s.msel); ms[sheetK] = picked;

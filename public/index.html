@@ -318,9 +318,9 @@
           </sc-for>
         </div>
         <div class="card row" style="width:358px;height:63px;margin-top:12px;padding:0 13px 0 19px;gap:10px">
-          <span class="t12 w5 ink f1" style="max-width:200px">Information Verified with Official Documents</span>
-          <button type="button" onClick="{{ prof.yes }}" aria-label="Verified" class="row" style="width:32px;height:32px;border-radius:16px;background:{{ prof.okBg }};justify-content:center"><svg width="20" height="20" style="color:{{ prof.okFg }}"><use href="#i-check-n"></use></svg></button>
-          <button type="button" onClick="{{ prof.no }}" aria-label="Not verified" class="row" style="width:32px;height:32px;border-radius:16px;background:{{ prof.noBg }};justify-content:center"><svg width="20" height="20"><use href="#i-x"></use></svg></button>
+          <span class="t12 w5 ink f1" style="padding-right:12px">Information Verified with Official Documents</span>
+          <button type="button" onClick="{{ prof.yes }}" aria-label="Verified" aria-pressed="{{ prof.isYes }}" class="row" style="width:32px;height:32px;border-radius:16px;background:{{ prof.okBg }};justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M5.5 12.5l4 4 9-9.5" stroke="{{ prof.okFg }}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
+          <button type="button" onClick="{{ prof.no }}" aria-label="Not verified" aria-pressed="{{ prof.isNo }}" class="row" style="width:32px;height:32px;border-radius:16px;background:{{ prof.noBg }};justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="{{ prof.noFg }}" stroke-width="2.2" stroke-linecap="round"></path></svg></button>
         </div>
         <p class="t12 w6 mut st" style="margin-top:13px;padding-left:1px">Registered in</p>
         <div class="row st" style="flex-wrap:wrap;gap:6px 8px;margin-top:7px">
@@ -710,7 +710,7 @@
       <div class="row" style="width:100%;gap:6px">
         <button type="button" onClick="{{ kbd.mode }}" class="kb-key t13" style="flex:0 0 58px;background:#D5D9E3">{{ kbd.modeT }}</button>
         <button type="button" onClick="{{ kbd.comma }}" class="kb-key" style="flex:0 0 34px;background:#D5D9E3">,</button>
-        <button type="button" onClick="{{ kbd.space }}" aria-label="Space" class="kb-key t12 mut" style="flex:1 1 0">Instrument Sans</button>
+        <button type="button" onClick="{{ kbd.space }}" aria-label="Space" class="kb-key" style="flex:1 1 0"></button>
         <button type="button" onClick="{{ kbd.dot }}" class="kb-key" style="flex:0 0 34px;background:#D5D9E3">.</button>
         <button type="button" onClick="{{ kbd.done }}" aria-label="Done" class="kb-key" style="flex:0 0 58px;background:#3B6BE0"><svg width="22" height="22"><use href="#i-check-w"></use></svg></button>
       </div>

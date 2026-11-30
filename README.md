@@ -103,7 +103,7 @@ The screens follow the **Final-Final-Version** frames in the Figma file. Every s
 4. **Tell Saathi about the family.** Use the **Live / Demo** switch at the top:
    - **Demo** plays the Pandey family conversation and the **Draft profile** fills itself: head of family, address, members with what's due (CBAC, pregnancy, MR dose), and **Ask before you leave**.
    - **Live** uses your microphone. Say, for example, *"Ward 4, mandir ke peeche, Ramdas Pandey ka parivaar. Ramdas ji 58 saal, patni Kamala 54, bahu Sita 24, teen mahine ka garbh. Pota Aarav 2 saal, khasra ka doosra teeka baaki hai."* Saathi builds the same profile from what it hears.
-   - **Create profile** opens **Pandey family added**, with the next visits, document check (✓ / ✕) and where it was registered. The **pencil** on any member opens the on-screen keyboard to correct it. **Start Listening** opens Sita Pandey's first pregnancy visit, built from what was said.
+   - **Create profile** opens **Pandey family added**, with the next visits, **Information Verified with Official Documents** (✓ turns blue with a white tick, ✕ turns red with a white cross) and where it was registered. The **pencil** on any member opens the on-screen keyboard to correct it. **Start Listening** opens Sita Pandey's first pregnancy visit, built from what was said.
 5. **Before the visit** (tap **Meena Sharma** on Home):
    - Last visit summary in Hinglish and **You should**.
    - **Directions to Meena Sharma's House** opens a pop-up with the village map, animating the walk from Sunita's current location to the house, with distance and minutes. **Replay** plays it again.
@@ -164,7 +164,7 @@ The **Today's route** card on Home is a live map of the village:
 
 ## Recommended forms for each family member
 
-On **Aaj kis liye aaye hain?** nothing is pre-selected, because the ASHA decides who she is seeing today. When she taps a member, the forms sheet opens with the forms that fit that person already ticked and tagged **Recommended**, and a line saying why:
+On **Aaj kis liye aaye hain?** nothing is pre-selected, because the ASHA decides who she is seeing today. When she taps a member, the forms sheet opens with the forms that fit that person **at the top of the list**, already ticked and tagged **Recommended**, and a line saying why. The other forms follow below in their usual order:
 
 | Member | Recommended | Why |
 |---|---|---|
@@ -180,7 +180,7 @@ For a family registered by voice, the recommendation comes from what was said: p
 
 Every pencil button (on **Forms are ready** and on the new family's profile) raises a phone keyboard from the bottom, because the app is used on a phone:
 
-- Letters, a shift key, numbers and symbols (**?123**, including ₹ and °), comma, space, full stop and backspace.
+- Letters, a shift key, numbers and symbols (**?123**, including ₹ and °), comma, a plain space bar, full stop and backspace.
 - The field shows the text with a blinking cursor. **Undo changes** brings back the original value, **Cancel** closes without saving, and the blue **✓** saves.
 - On a laptop, the normal keyboard types into it too (Enter saves, Esc cancels).
 - The keyboard is drawn by the app, so it doesn't offer Hindi or voice typing.
