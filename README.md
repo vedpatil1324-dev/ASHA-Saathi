@@ -216,24 +216,28 @@ Browsers turn speech into text but don't say who spoke. Saathi measures each sen
 ## How it works
 
 ```
-Microphone ──► Browser speech recognition (hi-IN, free, no key)
+Microphone ──► Sarvam AI /api/transcribe (hi-IN codemix, if SARVAM_API_KEY is set)
+                    │  falls back automatically if key is missing/invalid/down
+                    ▼
+              Browser speech recognition (hi-IN, free, no key)
                     │  final sentences + confidence
                     ▼
-            Built-in rules (extract.js)  ──►  checklist, chips, "ask next", form
+              Built-in rules (extract.js)  ──►  checklist, chips, "ask next", form
                     │
                     └─► optional: /api/extract on the server (only if OPENAI_API_KEY is set)
 ```
 
-- **Speech to text:** the browser's built-in speech recognition, set to Hindi (India), handles Hindi, Hinglish and English in one sentence. No account or key.
+- **Speech to text:** if `SARVAM_API_KEY` is set in `.env`, the server transcribes live mic utterances using Sarvam (`saaras:v4` in `codemix` mode for Hindi/Hinglish). If no key is set, or the Sarvam API fails or runs out of credits, the app automatically falls back to the browser's built-in speech recognition (`hi-IN`, no account or key).
 - **Understanding:** `public/js/extract.js` maps Devanagari and Latin spellings of each word to form fields ("naal par tel" means oil on the cord) and handles "nahi / नहीं" negation and Hindi number words. Risky practices and low-confidence speech are marked *Please check*, never guessed.
 - **Noise and mishearing:** very low confidence, near-empty speech or 12 seconds of silence show "Didn't catch that, please repeat". Every value keeps the words it came from, so a mistake is easy to spot. Nothing is saved until the ASHA confirms.
 - **Optional AI:** set `OPENAI_API_KEY` (for example in a `.env` file, see `.env.example`) and the server also asks a language model to fill fields. If the key is missing, or the service is slow or down, the app keeps using the built-in rules and shows "AI key not set, using built-in rules".
-- **Privacy:** in demo mode nothing leaves the device. In microphone mode the browser's speech service converts speech to text, and only text is sent to the optional AI.
+- **Privacy:** in demo mode nothing leaves the device. In microphone mode audio goes either to Sarvam (when `SARVAM_API_KEY` is configured) or the browser's speech service, and only text is sent to the optional AI.
 
 ## Project layout
 
 ```
 server/server.js     web server + API (Node standard library only, no npm install)
+server/stt.js        optional Sarvam AI speech-to-text (falls back to browser STT)
 server/ai.js         optional AI understanding (used only when a key is set)
 public/index.html    screens (template)
 public/css/app.css   design: Instrument Sans, blue #3B6BE0, soft cards, subtle motion

@@ -1,6 +1,8 @@
 # Start the whole app with:  docker compose up --build
 # Then open http://localhost:3000
-# No keys are needed. OPENAI_API_KEY is optional (better understanding of speech).
+# No keys are needed.
+# SARVAM_API_KEY is optional (primary Hindi/Hinglish STT; falls back to browser Web Speech API).
+# OPENAI_API_KEY is optional (better understanding of speech).
 services:
   saathi:
     build: .
@@ -9,6 +11,9 @@ services:
       - "3000:3000"
     environment:
       - PORT=3000
+      - SARVAM_API_KEY=${SARVAM_API_KEY:-}
+      - SARVAM_STT_MODEL=${SARVAM_STT_MODEL:-saaras:v4}
+      - SARVAM_STT_MODE=${SARVAM_STT_MODE:-codemix}
       - OPENAI_API_KEY=${OPENAI_API_KEY:-}
       - OPENAI_MODEL=${OPENAI_MODEL:-gpt-4o-mini}
     restart: unless-stopped
