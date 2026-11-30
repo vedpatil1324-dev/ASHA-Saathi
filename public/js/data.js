@@ -452,7 +452,7 @@ function itemTopics(visitId, text) {
   // Pregnancy: Sakshi Verma (the earlier screens called her Meena, which clashed with Meena Sharma).
   var pg = cloneVisit(VISITS[1], { "Meena": "Sakshi", "27 November": "2 December", "27 Nov": "2 Dec", "kal BP dekhengi": "Monday ko BP dekhengi", "tomorrow morning": "on Monday morning" });
   pg.person = "Sakshi Verma"; VISITS[1] = pg;
-  pg.members = [{ ini: "SV", name: "Sakshi Verma", form: 1 }, { ini: "AV", name: "Amit Verma", form: 2 }];
+  pg.members = [{ ini: "SV", name: "Sakshi Verma", rec: [1], why: "Pregnant, 7 months · monthly ANC visit, BP check on 2 Dec." }, { ini: "AV", name: "Amit Verma", rec: [2], why: "Husband, 34 · CBAC not done this year." }];
 
   // Newborn: Meena Sharma and baby Raghav (was Rekha Devi in the earlier screens).
   var nb = cloneVisit(VISITS[0], { "Rekha Devi": "Meena Sharma", "Rekha": "Meena", "4 December": "6 December", "4 Dec": "6 Dec", "visit 3 of 6": "visit 2 of 6", "Day 3 · 23 Nov": "Day 3 · 25 Nov" });
@@ -484,7 +484,9 @@ function itemTopics(visitId, text) {
     { who: "Sunita", me: true, text: "Aur khoon ab kam hua?", caps: [], asks: ["bleed"] },
     { who: "Family", text: "Haan, khoon ab kam hai", caps: ["bleed"] }
   ];
-  nb.members = [{ ini: "MS", name: "Meena Sharma", form: 0 }, { ini: "PS", name: "Parveshwar Sharma", form: 3 }, { ini: "SS", name: "Shanti Sharma", form: 2 }];
+  nb.members = [{ ini: "MS", name: "Meena Sharma", rec: [0], why: "Mother, 24 · Day 7 after delivery. Newborn visit for her and baby Raghav." },
+    { ini: "PS", name: "Parveshwar Sharma", rec: [2], why: "Husband, 31 · turned 30 this year, no CBAC screening yet." },
+    { ini: "SS", name: "Shanti Sharma", rec: [2], why: "Mother-in-law, 56 · BP was 140/90 at the June survey." }];
   nb.forms = [
     { tag: "Member 1  ·  New Born ", name: "Raghav Sharma", fields: [["Age", "7 days"], ["Weight", "weight", "2.6 kg"], ["Feeding Schedule", "feed", "8-10 Times a day"], ["Latching on Breast", "latch", "Good Attachment"], ["Cord", "cord", "Oil being applied"], ["Eyes", "eyes", "Mild Discharge"], ["Color Palm and Soles", "skin", "Normal"]],
       summary: "Healthy weight and normal palms. Latching is good. Need to pay attention to mild discharge from eyes and oil application on the cord.", chips: ["HBNC", "U-WIN"] },
@@ -494,9 +496,9 @@ function itemTopics(visitId, text) {
   nb.remind = "Saathi will remind you about the Day 14 visit on 6 December.";
 
   // Harish ji and Ramesh keep their own data.
-  ncd.members = [{ ini: "HJ", name: "Harish ji", form: 2 }, { ini: "SD", name: "Sarla Devi", form: 2 }];
+  ncd.members = [{ ini: "HJ", name: "Harish ji", rec: [2], why: "52 · listed as 30+, first CBAC screening this year." }, { ini: "SD", name: "Sarla Devi", rec: [2], why: "Wife, 48 · CBAC not done yet." }];
   tb = cloneVisit(tb, { "3 December": "6 December", "3 Dec": "6 Dec" }); VISITS[3] = tb;
-  tb.members = [{ ini: "RM", name: "Ramesh", form: 3 }, { ini: "GK", name: "Geeta", form: 3 }];
+  tb.members = [{ ini: "RM", name: "Ramesh", rec: [3], why: "On TB treatment, month 3 · weekly follow-up." }, { ini: "GK", name: "Geeta", rec: [3], why: "Wife, 34 · lives with a TB patient, needs contact screening." }];
 
   // Savita Kumari: her newborn daughter, Day 5. She had a hospital delivery (JSY in Earnings).
   var sav = cloneVisit(nb, { "2.6 kg": "2.7 kg", "2.6 kilo": "2.7 kilo", "Meena Sharma": "Savita Kumari", "Meena": "Savita", "Day 7": "Day 3", "visit 2 of 6": "visit 1 of 6", "7 days": "3 days", "Baby boy": "Baby girl", "Raghav Sharma": "Munni Kumari", "Raghav ka": "Munni ka", "Raghav": "Munni", "Parveshwar Sharma": "Ravi Kumar", "Shanti Sharma": "Lalita Devi", "Shanti ji": "Lalita ji", "achhe se pakad raha": "achhe se pakad rahi", "doodh peeta": "doodh peeti", "Day 14": "Day 7", "6 December": "3 December", "6 Dec": "3 Dec", "Fever is better since the last visit and bleeding has reduced. Feet swelling is better.": "Mild temperature after coming home, bleeding is reducing." });
@@ -508,14 +510,16 @@ function itemTopics(visitId, text) {
   sav.demo[1] = { who: "Family", text: "Halka sa hai didi, 99 ke aas paas", caps: ["mtemp"] };
   sav.demo[3] = { who: "Family", text: "Do kilo saat sau gram", caps: ["weight"] };
   sav.items.weight.sv = "2.7 kg"; sav.forms[0].fields[1] = ["Weight", "weight", "2.7 kg"];
-  sav.members = [{ ini: "SK", name: "Savita Kumari", form: 0 }, { ini: "RK", name: "Ravi Kumar", form: 3 }, { ini: "LD", name: "Lalita Devi", form: 2 }];
+  sav.members = [{ ini: "SK", name: "Savita Kumari", rec: [0], why: "Mother, 22 · Day 3, first home visit after hospital delivery." },
+    { ini: "RK", name: "Ravi Kumar", rec: [], why: "Husband, 26 · nothing due today." },
+    { ini: "LD", name: "Lalita Devi", rec: [2], why: "Mother-in-law, 52 · CBAC due this year." }];
   sav.remind = "Saathi will remind you about the Day 7 visit on 3 December.";
   sav.doneLine = "\"Savita ka pehla visit save ho gaya.\" Saathi will remind you on 3 December."; sav.next = "Day 7 · 3 Dec"; sav.claim = "Newborn visit 1 of 6";
   sav.forms[1].fields[0] = ["Age", "22 years"]; sav.forms[1].fields[1] = ["Weight", "54 kg"];
   VISITS.push(sav);                                                                                   // 4
   VISITS.push(pg);     // 5
-  var kun = cloneVisit(ncd, { "Harish ji": "Kunal Yadav", "Harish": "Kunal", "52 years": "46 years", "HH-0142": "HH-0207" }); kun.members = [{ ini: "KY", name: "Kunal Yadav", form: 2 }]; VISITS.push(kun);   // 6
-  var moh = cloneVisit(tb, { "Ramesh": "Mohan Lal", "since August": "since October", "month 3": "month 2", "Month 3": "Month 2" }); moh.members = [{ ini: "ML", name: "Mohan Lal", form: 3 }]; VISITS.push(moh);                              // 7
+  var kun = cloneVisit(ncd, { "Harish ji": "Kunal Yadav", "Harish": "Kunal", "52 years": "46 years", "HH-0142": "HH-0207" }); kun.members = [{ ini: "KY", name: "Kunal Yadav", rec: [2], why: "46 · listed as 30+, first CBAC screening this year." }]; VISITS.push(kun);   // 6
+  var moh = cloneVisit(tb, { "Ramesh": "Mohan Lal", "since August": "since October", "month 3": "month 2", "Month 3": "Month 2" }); moh.members = [{ ini: "ML", name: "Mohan Lal", rec: [3], why: "On TB treatment, month 2 · weekly follow-up." }]; VISITS.push(moh);                              // 7
   VISITS.forEach(function (v) { if (!v.lastDate) v.lastDate = v.lastWhen.split(" · ").reverse().join(" · "); });
 })();
 
@@ -533,7 +537,12 @@ function visitForNewFamily(p) {
   if (preg) v.lastNotes.push(first + " ka " + preg.preg + " mahine ka garbh hai, aakhri mahwari ki tareekh pata karni hai.");
   v.lastDate = "Today · Registration";
   v.decided = p.ask ? "Ask " + p.ask.replace(", to fix her due date", "") : "Do the CBAC form for " + first;
-  v.members = p.members.slice(0, 4).map(function (m) { return { ini: m.ini, name: m.full, form: m.preg ? 1 : (m.age < 6 ? 0 : 2) }; });
+  v.members = p.members.slice(0, 5).map(function (m) {
+    var rec = m.preg ? [1] : (m.unit === "months" || m.age < 6 ? [0] : (m.age >= 30 ? [2] : []));
+    var who = (m.rel ? m.rel.charAt(0).toUpperCase() + m.rel.slice(1) + ", " : "") + m.age + (m.unit === "months" ? " months" : "");
+    var why = m.preg ? who + " · pregnant, " + m.preg + " months. First ANC check-up." : (rec[0] === 0 ? who + " · child, check vaccines and growth." : (rec[0] === 2 ? who + " · 30+, CBAC screening due." : who + " · nothing due today."));
+    return { ini: m.ini, name: m.full, rec: rec, why: why };
+  });
   v.remind = "Saathi will remind you about " + first + "'s check-up on 3 December.";
   return v;
 }

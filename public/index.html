@@ -92,7 +92,7 @@
                 <svg width="24" height="24"><use href="#i-chev"></use></svg>
               </button>
             </sc-for>
-            <button type="button" onClick="{{ goVisits }}" class="vrow" style="margin-top:1px">
+            <button type="button" onClick="{{ goAddNew }}" class="vrow" style="margin-top:1px">
               <span class="avatar"><svg width="28" height="28"><use href="#i-plus"></use></svg></span>
               <span class="col f1" style="gap:0"><span class="t14 w6 ink nw">Add New Visit for Today</span><span class="t11 w4 mut nw">Pick a household for today</span></span>
               <svg width="24" height="24"><use href="#i-chev"></use></svg>
@@ -112,6 +112,7 @@
                   <path d="{{ g.d }}" class="leg-flow" stroke="#FFFFFF" stroke-opacity="0.85" stroke-width="2" stroke-linecap="round" stroke-dasharray="1 11" fill="none"></path>
                 </sc-if>
               </sc-for>
+              <sc-if value="{{ route.navigating }}"><path data-key="{{ route.navKey }}" d="{{ route.navD }}" pathLength="1" class="nav-draw" stroke="#0F1B4D" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" fill="none"></path></sc-if>
             </svg>
             <sc-for list="{{ route.ticks }}" as="t">
               <span class="t11 w6 nw map-done-label" style="position:absolute;left:{{ t.lx }}px;top:{{ t.ly }}px">{{ t.name }}</span>
@@ -124,8 +125,11 @@
                 <span class="t11 w7" style="position:absolute;left:0;top:4px;width:24px;text-align:center;color:#FFFFFF">{{ p.n }}</span>
               </button>
             </sc-for>
-            <span class="pulse map-you-pulse" style="left:{{ route.pulseX }}px;top:{{ route.pulseY }}px"></span>
-            <span class="map-you" role="img" aria-label="You are here" style="left:{{ route.youX }}px;top:{{ route.youY }}px"></span>
+            <sc-if value="{{ route.notNavigating }}">
+              <span class="pulse map-you-pulse" style="left:{{ route.pulseX }}px;top:{{ route.pulseY }}px"></span>
+              <span class="map-you" role="img" aria-label="You are here" style="left:{{ route.youX }}px;top:{{ route.youY }}px"></span>
+            </sc-if>
+            <sc-if value="{{ route.navigating }}"><span data-key="{{ route.navKey }}w" class="map-walker" role="img" aria-label="Walking to the next house" style="offset-path:path('{{ route.navD }}')"></span></sc-if>
             <button type="button" onClick="{{ route.nav }}" class="row t16 w6" style="position:absolute;left:171px;top:279px;width:170px;height:35px;border-radius:20px;background:#6C90E8;color:#FFFFFF;justify-content:center;gap:6px;line-height:16px">{{ route.navLabel }} <svg width="16" height="16"><use href="#i-chev-w"></use></svg></button>
           </div>
 
@@ -308,8 +312,8 @@
           <sc-for list="{{ prof.list }}" as="m">
             <div class="row st" style="gap:12px;min-height:50px">
               <span class="ini" style="width:32px;height:32px;background:#FFEBC7;color:#6B4A00">{{ m.ini }}</span>
-              <span class="col f1" style="gap:3px"><span class="t12 w6 ink">{{ m.title }}</span><span class="t11 w4 mut">{{ m.line }}</span></span>
-              <button type="button" onClick="{{ m.edit }}" aria-label="Edit" class="row" style="width:32px;height:32px;justify-content:center"><svg width="24" height="24"><use href="#i-pencil"></use></svg></button>
+              <span class="col f1" style="gap:3px"><sc-if value="{{ m.notEditing }}"><span class="t12 w6 ink">{{ m.title }}</span></sc-if><sc-if value="{{ m.editing }}"><span data-typing="1" role="textbox" aria-label="Member details" class="t12 w6 ink typing">{{ m.typed }}<span class="caret"></span></span></sc-if><span class="t11 w4 mut">{{ m.line }}</span></span>
+              <button type="button" onClick="{{ m.edit }}" aria-label="Edit {{ m.title }}" class="row" style="width:32px;height:32px;justify-content:center"><sc-if value="{{ m.notEditing }}"><svg width="24" height="24"><use href="#i-pencil"></use></svg></sc-if><sc-if value="{{ m.editing }}"><svg width="22" height="22"><use href="#i-check-n"></use></svg></sc-if></button>
             </div>
           </sc-for>
         </div>
@@ -322,6 +326,7 @@
         <div class="row st" style="flex-wrap:wrap;gap:6px 8px;margin-top:7px">
           <sc-for list="{{ prof.registered }}" as="c"><span class="chip8">{{ c.t }} <svg width="14" height="14"><use href="#i-check"></use></svg></span></sc-for>
         </div>
+        <sc-if value="{{ kbd.open }}"><div aria-hidden="true" style="height:300px;flex-shrink:0"></div></sc-if>
         <div class="actbar" style="position:sticky;bottom:0;width:390px;margin:24px -16px 0;flex-shrink:0"><button type="button" onClick="{{ startNewHH }}" class="btn" style="width:350px;background:#1B3FA8">Start Listening</button></div>
       </div>
     </sc-if>
@@ -363,13 +368,14 @@
               <div class="row st" style="height:55px;padding:0 19px 0 16px;gap:10px">
                 <button type="button" onClick="{{ m.open }}" class="row f1" style="gap:10px;height:44px">
                   <span class="ini" style="width:32px;height:32px;background:#FFE3E0;color:#8C2F39">{{ m.ini }}</span>
-                  <span class="t12 w6 ink nw">{{ m.name }}</span>
+                  <span class="col" style="gap:2px;align-items:flex-start"><span class="t12 w6 ink nw">{{ m.name }}</span><sc-if value="{{ m.hasPicked }}"><span class="t11 w4 blu nw">{{ m.picked }}</span></sc-if></span>
                 </button>
                 <button type="button" onClick="{{ m.toggle }}" aria-pressed="{{ m.on }}" aria-label="Visit {{ m.name }}" class="row" style="width:28px;height:28px;border-radius:14px;background:{{ m.boxBg }};box-shadow:inset 0 0 0 1px {{ m.boxBorder }};justify-content:center">
                   <sc-if value="{{ m.on }}"><svg width="18" height="18"><use href="#i-check-w"></use></svg></sc-if>
                 </button>
               </div>
             </sc-for>
+            <sc-if value="{{ brief.noMember }}"><p class="t11 w5 blu" style="padding:6px 16px 2px">Tap a family member to choose their forms</p></sc-if>
           </div>
           <div class="card row" style="width:354px;height:64px;margin-top:18px;padding:0 16px;gap:10px">
             <span class="col f1"><span class="t14 w6 ink">Family agreed to listening</span><span class="t11 w4 mut">Audio stays on this phone</span></span>
@@ -453,9 +459,9 @@
                     <span class="col f1" style="gap:3px">
                       <span class="t11 w4 mut">{{ x.label }}</span>
                       <sc-if value="{{ x.notEditing }}"><span class="t14 w6" style="color:{{ x.fg }}">{{ x.val }}</span></sc-if>
-                      <sc-if value="{{ x.editing }}"><input type="text" data-edit="1" aria-label="New value for {{ x.label }}" placeholder="{{ x.val }} · type and press Enter" onEnter="{{ x.save }}" class="t14 w6" style="height:26px;width:240px;border-bottom:1.5px solid #3B6BE0"></sc-if>
+                      <sc-if value="{{ x.editing }}"><span data-typing="1" role="textbox" aria-label="New value for {{ x.label }}" class="t14 w6 ink typing">{{ x.typed }}<span class="caret"></span></span></sc-if>
                     </span>
-                    <button type="button" onClick="{{ x.edit }}" aria-label="Edit {{ x.label }}" class="row" style="width:32px;height:32px;justify-content:center"><svg width="24" height="24"><use href="#i-pencil"></use></svg></button>
+                    <button type="button" onClick="{{ x.edit }}" aria-label="Edit {{ x.label }}" class="row" style="width:32px;height:32px;justify-content:center"><sc-if value="{{ x.notEditing }}"><svg width="24" height="24"><use href="#i-pencil"></use></svg></sc-if><sc-if value="{{ x.editing }}"><svg width="22" height="22"><use href="#i-check-n"></use></svg></sc-if></button>
                   </div>
                 </sc-for>
               </div>
@@ -468,6 +474,7 @@
             </div>
           </sc-for>
         </div>
+        <sc-if value="{{ kbd.open }}"><div aria-hidden="true" style="height:300px;flex-shrink:0"></div></sc-if>
         <div class="actbar" style="position:sticky;bottom:0;box-shadow:inset 0 1px 0 #C9D3EE"><button type="button" onClick="{{ approve }}" class="btn" style="background:#3B6BE0">Approve</button></div>
       </div>
     </sc-if>
@@ -633,14 +640,80 @@
     <button type="button" aria-label="Close" onClick="{{ brief.closeSheet }}" class="fadein" style="position:absolute;inset:0;z-index:40;background:rgba(201,211,238,0.55);backdrop-filter:blur(1.5px)"></button>
     <div role="dialog" aria-label="Select the portals and forms" class="sheet col" style="position:absolute;left:0;bottom:0;z-index:41;width:100%;padding:10px 18px 22px;background:#FFFFFF;border-radius:28px 28px 0 0;gap:8px">
       <span style="align-self:center;width:36px;height:4px;border-radius:2px;background:#C9D3EE"></span>
-      <p class="t11 w4 mut" style="margin:17px 0 4px">Select the portals and forms</p>
+      <div class="row st" style="gap:10px;margin-top:12px">
+        <span class="ini" style="width:36px;height:36px;background:#FFE3E0;color:#8C2F39">{{ brief.sheetIni }}</span>
+        <span class="col f1" style="gap:2px"><span class="t16 w6 ink">{{ brief.sheetName }}</span><span class="t11 w4 mut">{{ brief.sheetWhy }}</span></span>
+      </div>
+      <p class="t11 w4 mut" style="margin:10px 0 4px">Select the portals and forms</p>
+      <sc-if value="{{ brief.sheetNoRec }}"><p class="t11 w5" style="color:#6B4A00;margin:-2px 0 2px">No form is due for this member today. Pick one if needed.</p></sc-if>
       <sc-for list="{{ brief.formOpts }}" as="o">
-        <button type="button" onClick="{{ o.pick }}" class="row st" style="height:48px;padding:0 10px 0 15px;border-radius:38px;background:#F7F9FF;box-shadow:inset 0 0 0 1px #C9D3EE;gap:10px">
-          <span class="t13 w4 f1" style="color:{{ o.fg }}">{{ o.t }}</span>
+        <button type="button" onClick="{{ o.pick }}" aria-pressed="{{ o.on }}" class="row st" style="min-height:48px;padding:6px 10px 6px 15px;border-radius:38px;background:{{ o.rowBg }};box-shadow:inset 0 0 0 1px {{ o.rowBorder }};gap:8px">
+          <span class="col f1" style="gap:3px;align-items:flex-start">
+            <span class="t13 w4 nw" style="color:{{ o.fg }}">{{ o.t }}</span>
+            <sc-if value="{{ o.rec }}"><span class="t11 w6 nw" style="height:18px;line-height:18px;padding:0 8px;border-radius:9px;background:#3B6BE0;color:#FFFFFF">Recommended</span></sc-if>
+          </span>
           <span class="row" style="width:28px;height:28px;border-radius:14px;background:{{ o.boxBg }};box-shadow:inset 0 0 0 1px {{ o.boxBorder }};justify-content:center"><sc-if value="{{ o.on }}"><svg width="18" height="18"><use href="#i-check-w"></use></svg></sc-if></span>
         </button>
       </sc-for>
       <button type="button" onClick="{{ brief.closeSheet }}" class="btn" style="width:100%;margin-top:4px;background:#3B6BE0;border-radius:39px">Done</button>
+    </div>
+  </sc-if>
+
+  <!-- ===================== DIRECTIONS POP-UP ===================== -->
+  <sc-if value="{{ dir.open }}">
+    <button type="button" aria-label="Close directions" onClick="{{ dir.close }}" class="fadein" style="position:absolute;inset:0;z-index:40;background:rgba(15,27,56,0.45)"></button>
+    <div role="dialog" aria-label="{{ dir.title }}" class="dlg col" style="position:absolute;left:12px;right:12px;top:150px;z-index:41;padding:16px 0 14px;background:#FFFFFF;border-radius:24px;box-shadow:0 12px 40px rgba(15,27,56,0.25)">
+      <div class="row st" style="padding:0 14px 0 18px;gap:8px">
+        <span class="col f1" style="gap:2px"><span class="t16 w6 ink">{{ dir.title }}</span><span class="t11 w4 mut">{{ dir.from }} · {{ dir.near }}</span></span>
+        <button type="button" onClick="{{ dir.close }}" aria-label="Close" class="row" style="width:32px;height:32px;border-radius:16px;background:#EEF2FC;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6 6 18" stroke="#1B1F3B" stroke-width="2.2" stroke-linecap="round"></path></svg></button>
+      </div>
+      <div style="position:relative;width:354px;height:258px;margin:12px auto 0;overflow:hidden;border-radius:16px">
+        <div data-key="{{ dir.key }}" style="position:absolute;left:0;top:-69px;width:354px;height:327px">
+          <img src="img/map.webp" alt="Map from your location to {{ dir.name }}’s house" style="position:absolute;left:-9px;top:69px;width:372px;height:258px">
+          <svg width="354" height="327" style="position:absolute;left:0;top:0;pointer-events:none" aria-hidden="true">
+            <path d="{{ dir.d }}" stroke="#1B3FA8" stroke-opacity="0.35" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 7" fill="none"></path>
+            <path d="{{ dir.d }}" pathLength="1" class="nav-draw" stroke="#0F1B4D" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" fill="none"></path>
+          </svg>
+          <span class="t11 w6 nw map-label" style="position:absolute;left:{{ dir.lx }}px;top:{{ dir.ly }}px;background:#1B3FA8;color:#FFFFFF">{{ dir.name }}</span>
+          <span style="position:absolute;left:{{ dir.px }}px;top:{{ dir.py }}px;width:24px;height:31px;z-index:2"><svg width="24" height="31"><use href="#pin"></use></svg></span>
+          <span class="map-you" style="left:{{ dir.youX }}px;top:{{ dir.youY }}px;opacity:.45"></span>
+          <span class="map-walker" role="img" aria-label="You" style="offset-path:path('{{ dir.d }}')"></span>
+        </div>
+      </div>
+      <div class="row st" style="padding:12px 16px 0;gap:10px">
+        <span class="t14 w6 ink f1">{{ dir.meta }}</span>
+        <button type="button" onClick="{{ dir.replay }}" class="row t13 w6" style="height:36px;padding:0 16px;border-radius:18px;background:#DCE6FF;color:#1B3FA8">Replay</button>
+        <button type="button" onClick="{{ dir.close }}" class="row t13 w6" style="height:36px;padding:0 18px;border-radius:18px;background:#3B6BE0;color:#FFFFFF">Done</button>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- ===================== ON-SCREEN KEYBOARD (edit buttons) ===================== -->
+  <sc-if value="{{ kbd.open }}">
+    <div role="group" aria-label="Keyboard" class="kbd col">
+      <div class="row st" style="width:100%;height:44px;padding:0 4px 0 10px;gap:8px">
+        <span class="t11 w6 mut f1 nw">Editing · {{ kbd.label }}</span>
+        <sc-if value="{{ kbd.hasOrig }}"><button type="button" onClick="{{ kbd.restore }}" class="t12 w5 nw kb-chip">Undo changes</button></sc-if>
+        <button type="button" onClick="{{ kbd.cancel }}" class="t12 w6 nw kb-chip">Cancel</button>
+      </div>
+      <sc-for list="{{ kbd.rows }}" as="r">
+        <div class="row" style="width:100%;gap:6px;padding:{{ r.pad }};margin-bottom:10px">
+          <sc-for list="{{ r.keys }}" as="k">
+            <button type="button" onClick="{{ k.press }}" class="kb-key" style="flex:{{ k.grow }} 1 0;min-width:{{ k.w }};background:{{ k.bg }}">
+              <sc-if value="{{ k.plain }}">{{ k.t }}</sc-if>
+              <sc-if value="{{ k.shift }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-label="Shift"><path d="M12 4 4 12h4.5v7h7v-7H20L12 4Z" stroke="#1B1F3B" stroke-width="1.8" stroke-linejoin="round"></path></svg></sc-if>
+              <sc-if value="{{ k.back }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-label="Backspace"><path d="M9 5h11v14H9l-6-7 6-7Z" stroke="#1B1F3B" stroke-width="1.8" stroke-linejoin="round"></path><path d="m12 9 5 6M17 9l-5 6" stroke="#1B1F3B" stroke-width="1.8" stroke-linecap="round"></path></svg></sc-if>
+            </button>
+          </sc-for>
+        </div>
+      </sc-for>
+      <div class="row" style="width:100%;gap:6px">
+        <button type="button" onClick="{{ kbd.mode }}" class="kb-key t13" style="flex:0 0 58px;background:#D5D9E3">{{ kbd.modeT }}</button>
+        <button type="button" onClick="{{ kbd.comma }}" class="kb-key" style="flex:0 0 34px;background:#D5D9E3">,</button>
+        <button type="button" onClick="{{ kbd.space }}" aria-label="Space" class="kb-key t12 mut" style="flex:1 1 0">Instrument Sans</button>
+        <button type="button" onClick="{{ kbd.dot }}" class="kb-key" style="flex:0 0 34px;background:#D5D9E3">.</button>
+        <button type="button" onClick="{{ kbd.done }}" aria-label="Done" class="kb-key" style="flex:0 0 58px;background:#3B6BE0"><svg width="22" height="22"><use href="#i-check-w"></use></svg></button>
+      </div>
     </div>
   </sc-if>
 

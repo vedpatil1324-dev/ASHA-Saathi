@@ -29,14 +29,23 @@
       checked: {}, done: [], chat: INIT.chat.slice(),
       today: TODAY.slice(), doneHH: [], hhExtra: [], cur: "meena", here: "",
       day: 1, q: "", hq: "", sort: "recent",
-      msel: { 0: true }, mforms: {}, formSheet: -1,
+      msel: {}, mforms: {}, formSheet: -1,
       nhStep: 0, nhMic: freshNH(), created: null, verified: null,
       mic: freshMic(), level: null,
       ai: { available: false, provider: "" },
-      edits: {}, editing: "", askListening: false, catOpen: "", earnTab: "today", speaking: -1
+      edits: {}, editing: "", kb: null, pedits: {}, navTo: "", navN: 0, dirOpen: false, dirN: 0, askListening: false, catOpen: "", earnTab: "today", speaking: -1
     });
     this.onChange = function () {};
     this.voice = null; this.nhVoice = null; this.askVoice = null;
+    // A laptop keyboard types into the on-screen keyboard too.
+    var self = this;
+    if (typeof document !== "undefined") document.addEventListener("keydown", function (ev) {
+      if (!self.state.kb || ev.metaKey || ev.ctrlKey || ev.altKey) return;
+      if (ev.key === "Enter") { ev.preventDefault(); self.kbDone(); }
+      else if (ev.key === "Escape") { ev.preventDefault(); self.setState({ kb: null, editing: "" }); }
+      else if (ev.key === "Backspace") { ev.preventDefault(); self.kbType("⌫"); }
+      else if (ev.key.length === 1) { ev.preventDefault(); var kb = self.state.kb; self.state.kb = Object.assign({}, kb, { caps: false }); self.kbType(ev.key); }
+    });
   }
 
   /* ---------------- who is speaking? ----------------
@@ -107,6 +116,49 @@
     var len = 0; for (var i = 1; i < pts.length; i++) len += dist(pts[i - 1], pts[i]);
     return { len: len, d: "M" + pts.map(function (p) { return p[0] + " " + p[1]; }).join(" L") };
   }
+
+  function reduceMotion() { try { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; } }
+
+  /* ---------- on-screen phone keyboard (edit buttons) ---------- */
+  var KB_ROWS = { abc: ["qwertyuiop", "asdfghjkl", "⇧zxcvbnm⌫"], num: ["1234567890", "-/:;()₹&@\"", "=.,?!'°%⌫"] };
+  App.prototype.openKb = function (o) {
+    this.setState({ editing: o.key, kb: { kind: o.kind, key: o.key, label: o.label, text: o.text || "", orig: o.text || "", caps: false, nums: false } });
+    setTimeout(function () { var el = document.querySelector("[data-typing]"); if (el && el.scrollIntoView) el.scrollIntoView({ block: "center", behavior: "smooth" }); }, 80);
+  };
+  App.prototype.kbType = function (ch) {
+    var kb = this.state.kb; if (!kb) return;
+    var n = Object.assign({}, kb);
+    if (ch === "⌫") n.text = kb.text.slice(0, -1);
+    else if (ch === "⇧") n.caps = !kb.caps;
+    else { n.text = kb.text + (kb.caps ? ch.toUpperCase() : ch); n.caps = false; }
+    this.setState({ kb: n });
+  };
+  App.prototype.kbDone = function () {
+    var kb = this.state.kb; if (!kb) return;
+    var t = kb.text.trim(), patch = { kb: null, editing: "" };
+    if (t && t !== kb.orig) {
+      if (kb.kind === "prof") { var p = Object.assign({}, this.state.pedits); p[kb.key] = t; patch.pedits = p; }
+      else { var e = Object.assign({}, this.state.edits); e[kb.key] = t; patch.edits = e; }
+    }
+    this.setState(patch);
+  };
+  App.prototype.kbView = function () {
+    var self = this, kb = this.state.kb;
+    if (!kb) return { open: false };
+    var rows = KB_ROWS[kb.nums ? "num" : "abc"].map(function (r, ri) {
+      return { pad: ri === 1 && !kb.nums ? "0 18px" : "0", keys: r.split("").map(function (c) {
+        var special = c === "⇧" || c === "⌫";
+        return { t: c === "⇧" ? "" : (c === "⌫" ? "" : (kb.caps ? c.toUpperCase() : c)), shift: c === "⇧", back: c === "⌫", plain: !special,
+          w: special ? "48px" : "auto", grow: special ? "0" : "1", bg: special ? (c === "⇧" && kb.caps ? "#C9D3EE" : "#D5D9E3") : "#FFFFFF",
+          press: function () { self.kbType(c); } };
+      }) };
+    });
+    return { open: true, label: kb.label, rows: rows, modeT: kb.nums ? "ABC" : "?123",
+      mode: function () { self.setState({ kb: Object.assign({}, kb, { nums: !kb.nums }) }); },
+      comma: function () { self.kbType(","); }, space: function () { self.kbType(" "); }, dot: function () { self.kbType("."); },
+      done: function () { self.kbDone(); }, cancel: function () { self.setState({ kb: null, editing: "" }); },
+      restore: function () { self.setState({ kb: Object.assign({}, kb, { text: kb.orig }) }); }, orig: kb.orig, hasOrig: !!kb.orig };
+  };
 
   App.prototype.hh = function (id) {
     var all = HOUSEHOLDS.concat(this.state.hhExtra);
@@ -334,8 +386,7 @@
     var openHH = function (id) {
       var h = self.hh(id);
       var vt = VISITS[h.vi];
-      var first = {}; first[0] = {}; first[0][FORM_OF_TYPE[vt.id]] = true;
-      go("brief", { cur: id, vi: h.vi, li: 0, w: 0, gap: 0, playing: true, checked: {}, mic: freshMic(), msel: { 0: true }, mforms: first, formSheet: -1, edits: {}, editing: "" });
+      go("brief", { cur: id, vi: h.vi, li: 0, w: 0, gap: 0, playing: true, checked: {}, mic: freshMic(), msel: {}, mforms: {}, formSheet: -1, edits: {}, editing: "", kb: null, dirOpen: false });
     };
     var setMode = function (m) {
       if (m === s.mode) return;
@@ -381,16 +432,16 @@
     // At a house during the visit; once it is saved she steps back onto the lane beside its tick.
     var you = hereHH ? (isDoneHH(s.here) ? { x: hereHH.x + 15, y: hereHH.y + 10, node: hereHH.node } : { x: hereHH.x, y: hereHH.y, node: hereHH.node }) : MAP_START;
     var leg = function (from, to) { return mapPath(from, to); };
-    var order = [], at = you, left = pendingToday.slice();
+    var stops = [], at = you, left = pendingToday.slice();
     while (left.length) {
       var best = 0, bestD = Infinity;
       left.forEach(function (id, k) { var d = leg(at, self.hh(id)).len; if (d < bestD) { bestD = d; best = k; } });
-      var nid = left.splice(best, 1)[0]; order.push(nid); at = self.hh(nid);
+      var nid = left.splice(best, 1)[0]; stops.push(nid); at = self.hh(nid);
     }
-    pendingToday = order;
+    pendingToday = stops;
     var totalPx = 0, legs = [], prevPt = you;
-    order.forEach(function (id, k) { var h = self.hh(id); var p = leg(prevPt, h); totalPx += p.len; legs.push({ d: p.d, next: k === 0, later: k > 0 }); prevPt = h; });
-    var pins = order.map(function (id, k) {
+    stops.forEach(function (id, k) { var h = self.hh(id); var p = leg(prevPt, h); totalPx += p.len; legs.push({ d: p.d, next: k === 0, later: k > 0 }); prevPt = h; });
+    var pins = stops.map(function (id, k) {
       var h = self.hh(id); var atHouse = s.here === id;
       return { n: k + 1, name: shortOf(h.name), x: h.x, y: h.y, px: h.x - 12, py: h.y - 31, lx: h.x, ly: h.y - 54, atHouse: atHouse,
         labelBg: k === 0 ? "#1B3FA8" : "#FFFFFF", labelFg: k === 0 ? "#FFFFFF" : "#1B1F3B", open: function () { openHH(id); } };
@@ -398,20 +449,24 @@
     var ticks = s.doneHH.filter(function (id) { return s.today.indexOf(id) >= 0; }).map(function (id) {
       var h = self.hh(id); return { name: shortOf(h.name), x: h.x - 11, y: h.y - 11, lx: h.x, ly: h.y - 32 };
     });
-    var firstName = order.length ? shortOf(self.hh(order[0]).name) : null;
-    var nextM = order.length ? Math.round(leg(you, self.hh(order[0])).len * MAP_M_PER_PX / 10) * 10 : 0;
+    var firstName = stops.length ? shortOf(self.hh(stops[0]).name) : null;
+    var nextM = stops.length ? Math.round(leg(you, self.hh(stops[0])).len * MAP_M_PER_PX / 10) * 10 : 0;
     var km = totalPx * MAP_M_PER_PX / 1000, mins = Math.max(1, Math.round(totalPx * MAP_M_PER_PX / MAP_WALK_M_PER_MIN));
-    var atPending = hereHH && order[0] === s.here;
+    var atPending = hereHH && stops[0] === s.here;
     var route = {
-      summary: order.length ? (km < 1 ? Math.round(km * 1000 / 10) * 10 + " m" : km.toFixed(1) + " km") + " · " + mins + " min" : "Round complete",
-      sub: !order.length ? "Every home on today's list is visited" : (atPending ? "You are at " + firstName + "’s house" : (s.here ? "Next: " + firstName + "’s house · " + nextM + " m" : "Starting with " + firstName + "’s house")),
-      pins: pins, ticks: ticks, legs: legs, hasRoute: order.length > 0, youX: you.x - 7, youY: you.y - 7, pulseX: you.x - 24, pulseY: you.y - 24,
-      navLabel: atPending ? "Open visit" : "Start Navigation",
+      summary: stops.length ? (km < 1 ? Math.round(km * 1000 / 10) * 10 + " m" : km.toFixed(1) + " km") + " · " + mins + " min" : "Round complete",
+      sub: !stops.length ? "Every home on today's list is visited" : (atPending ? "You are at " + firstName + "’s house" : (s.here ? "Next: " + firstName + "’s house · " + nextM + " m" : "Starting with " + firstName + "’s house")),
+      pins: pins, ticks: ticks, legs: legs, hasRoute: stops.length > 0, youX: you.x - 7, youY: you.y - 7, pulseX: you.x - 24, pulseY: you.y - 24,
+      navLabel: s.navTo ? "Walking…" : (atPending ? "Open visit" : "Start Navigation"),
+      navigating: !!s.navTo, notNavigating: !s.navTo, navKey: "nav" + s.navN, navD: legs.length ? legs[0].d : "",
       nav: function () {
-        if (!order.length) return;
-        if (atPending) { openHH(order[0]); return; }
-        var h = self.hh(order[0]);
-        window.open("https://www.google.com/maps/dir/?api=1&travelmode=walking&destination=" + encodeURIComponent(h.near + ", Songaon"), "_blank", "noopener");
+        if (!stops.length || s.navTo) return;
+        if (atPending) { openHH(stops[0]); return; }
+        // Walk there on the map itself: the first leg darkens as Sunita's dot moves along it.
+        var navTarget = stops[0];
+        self.setState({ navTo: navTarget, navN: s.navN + 1 });
+        clearTimeout(self._navT);
+        self._navT = setTimeout(function () { self.setState({ navTo: "", here: navTarget }); }, reduceMotion() ? 50 : 3400);
       }
     };
     var nextVisits = pendingToday.slice(0, 3).map(rowOf);
@@ -426,7 +481,7 @@
     });
     var dayObj = DAYS[s.day];
     var dayRows = dayObj.today ? s.today.filter(function (id) { return match(self.hh(id).name); }).map(function (id) {
-      var r = rowOf(id); r.done = isDoneHH(id); if (r.done) r.sub = "Visit done today ✓"; return r;
+      var r = rowOf(id); r.done = false; return r;   // the day's list stays the same; progress shows on Home
     }) : dayObj.list.filter(function (x) { return match(x[0]); }).map(function (x) { return { name: x[0], sub: x[1], done: false, open: noop }; });
     var visitsTitle = dayObj.today ? "Today’s visits" : (s.day === 0 ? "Visits done" : "Planned visits");
 
@@ -495,7 +550,10 @@
       list: cr.members.filter(function (m) { return m.tags.length; }).sort(function (a, b) { var o = { preg: 0, vacc: 1, cbac: 2 }; return o[a.tags[0].k] - o[b.tags[0].k]; }).map(function (m) {
         var k = m.tags[0].k;
         var title = k === "preg" ? m.name + " · " + m.age + " · pregnant, " + m.preg + (m.preg === 1 ? " month" : " months") : (k === "vacc" ? m.name + " · " + m.age + (m.age === 1 ? " year" : " years") : m.name + " · " + m.age);
-        return { ini: m.ini, title: title, line: NEXT[k](m), edit: function () { go("newhouse"); } };
+        var pk = "p_" + m.ini + "_" + m.age, ed = s.editing === pk && s.kb;
+        var shown = s.pedits[pk] || title;
+        return { ini: m.ini, title: shown, line: NEXT[k](m), editing: !!ed, notEditing: !ed, typed: ed ? s.kb.text : "",
+          edit: function () { if (ed) { self.kbDone(); return; } self.openKb({ kind: "prof", key: pk, label: "Member details", text: shown }); } };
       }),
       okBg: s.verified === true ? "#3B6BE0" : "#DCE6FF", okFg: s.verified === true ? "#FFFFFF" : "#1B3FA8",
       noBg: s.verified === false ? "#8C2F39" : "#DCE6FF", noFg: s.verified === false ? "#FFFFFF" : "#1B3FA8",
@@ -515,19 +573,33 @@
 
     /* ---------- Before the visit ---------- */
     var hhCur = this.hh(s.cur);
-    var members = (v.members || [{ ini: initialsOf(v.person), name: v.person, form: FORM_OF_TYPE[v.id] }]).map(function (m, k) {
+    var memberList = v.members || [{ ini: initialsOf(v.person), name: v.person, rec: [FORM_OF_TYPE[v.id]], why: v.typeLabel }];
+    var recOf = function (m) { return m.rec || (m.form !== undefined ? [m.form] : [FORM_OF_TYPE[v.id]]); };
+    var openSheet = function (k) {
+      var mf = Object.assign({}, s.mforms);
+      if (!mf[k]) { mf[k] = {}; recOf(memberList[k]).forEach(function (i) { mf[k][i] = true; }); }   // recommended forms start ticked
+      self.setState({ formSheet: k, mforms: mf });
+    };
+    var members = memberList.map(function (m, k) {
       var on = !!s.msel[k];
+      var picks = Object.keys(s.mforms[k] || {}).filter(function (i) { return s.mforms[k][i]; }).map(function (i) { return FORM_OPTIONS[i].split(" (")[0]; });
       return { ini: m.ini, name: m.name, on: on, boxBg: on ? "#3B6BE0" : "#FFFFFF", boxBorder: on ? "#3B6BE0" : "#CECECE",
-        open: function () {
-          var mf = Object.assign({}, s.mforms); if (!mf[k]) { mf[k] = {}; mf[k][m.form !== undefined ? m.form : FORM_OF_TYPE[v.id]] = true; }
-          self.setState({ formSheet: k, mforms: mf });
-        },
-        toggle: function (ev) { if (ev && ev.stopPropagation) ev.stopPropagation(); var ms = Object.assign({}, s.msel); ms[k] = !on; self.setState({ msel: ms }); } };
+        picked: on ? picks.join(" · ") : "", hasPicked: on && picks.length > 0,
+        open: function () { openSheet(k); },
+        toggle: function (ev) {
+          if (ev && ev.stopPropagation) ev.stopPropagation();
+          if (!on) { openSheet(k); return; }
+          var ms = Object.assign({}, s.msel); ms[k] = false; self.setState({ msel: ms });
+        } };
     });
     var sheetK = s.formSheet;
+    var sheetM = sheetK >= 0 ? memberList[sheetK] : null;
+    var sheetRec = sheetM ? recOf(sheetM) : [];
     var formOpts = FORM_OPTIONS.map(function (t, i) {
       var on = sheetK >= 0 && !!(s.mforms[sheetK] || {})[i];
-      return { t: t, on: on, fg: on || i < 2 ? "#1B1F3B" : "#4A4F6A", boxBg: on ? "#3B6BE0" : "transparent", boxBorder: on ? "#3B6BE0" : "#CECECE",
+      var rec = sheetRec.indexOf(i) >= 0;
+      return { t: t, on: on, rec: rec, fg: on || rec ? "#1B1F3B" : "#4A4F6A", boxBg: on ? "#3B6BE0" : "transparent", boxBorder: on ? "#3B6BE0" : "#CECECE",
+        rowBg: rec ? "#EEF2FC" : "#F7F9FF", rowBorder: rec ? "#9DB5F5" : "#C9D3EE",
         pick: function () { var mf = Object.assign({}, s.mforms); var cur = Object.assign({}, mf[sheetK] || {}); cur[i] = !cur[i]; mf[sheetK] = cur; self.setState({ mforms: mf }); } };
     });
     var closeSheet = function () {
@@ -535,16 +607,37 @@
       var ms = Object.assign({}, s.msel); ms[sheetK] = picked;
       self.setState({ formSheet: -1, msel: ms });
     };
+    var anyMember = Object.keys(s.msel).some(function (k) { return s.msel[k]; });
+    var canStart = s.consent && anyMember;
+
+    /* ---------- Directions pop-up: the same village map, Sunita's location to this house ---------- */
+    var dirFrom = hereHH && s.here !== s.cur ? (isDoneHH(s.here) ? { x: hereHH.x + 15, y: hereHH.y + 10, node: hereHH.node } : { x: hereHH.x, y: hereHH.y, node: hereHH.node }) : MAP_START;
+    var dirTo = hhCur;
+    var dirPath = mapPath(dirFrom, dirTo);
+    var dirM = Math.round(dirPath.len * MAP_M_PER_PX / 10) * 10;
+    var dir = {
+      open: s.screen === "brief" && s.dirOpen, key: "dir" + s.dirN, d: dirPath.d,
+      title: "Directions to " + v.person + "’s House",
+      meta: (dirM < 1000 ? dirM + " m" : (dirM / 1000).toFixed(1) + " km") + " · " + Math.max(1, Math.round(dirM / MAP_WALK_M_PER_MIN)) + " min walk",
+      from: s.here && s.here !== s.cur ? "From " + shortOf(hereHH.name) + "’s house" : "From your home, Chandani chowk",
+      near: dirTo.near || "", name: shortOf(v.person),
+      youX: dirFrom.x - 7, youY: dirFrom.y - 7, px: dirTo.x - 12, py: dirTo.y - 31, lx: dirTo.x, ly: dirTo.y - 54,
+      replay: function () { self.setState({ dirN: s.dirN + 1 }); },
+      close: function () { self.setState({ dirOpen: false }); }
+    };
+
     var brief = {
       kind: v.typeLabel, name: v.person, detail: v.detail, home: v.person.replace(/ ji$/, " ji") + "’s House",
       lastDate: v.lastDate || v.lastWhen.replace("Day 3 · ", "") + "", notes: v.lastNotes.join("\n"), decided: v.decided,
       members: members, sheetOpen: s.screen === "brief" && sheetK >= 0, formOpts: formOpts, closeSheet: closeSheet,
-      directions: function () { window.open("https://www.google.com/maps/dir/?api=1&travelmode=walking&destination=" + encodeURIComponent("Songaon"), "_blank", "noopener"); },
+      sheetName: sheetM ? sheetM.name : "", sheetIni: sheetM ? sheetM.ini : "", sheetWhy: sheetM ? sheetM.why || "" : "",
+      sheetNoRec: !!sheetM && sheetRec.length === 0,
+      noMember: !anyMember, directions: function () { self.setState({ dirOpen: true, dirN: s.dirN + 1 }); },
       consent: s.consent, consentBg: s.consent ? "#3B6BE0" : "#C9D3EE", knobX: s.consent ? "24px" : "4px",
       toggleConsent: function () { self.setState({ consent: !s.consent }); },
-      startBg: s.consent ? "#3B6BE0" : "#9DA3BA",
+      startBg: canStart ? "#3B6BE0" : "#9DA3BA",
       start: function () {
-        if (!s.consent) return;
+        if (!canStart) return;
         go("live", { li: 0, w: 0, gap: 0, playing: true, mic: freshMic(), here: s.cur });
         if (s.mode === "mic") setTimeout(function () { self.micStart(); }, 0);
       }
@@ -620,9 +713,9 @@
           else if (mic) { if (capValues[id]) { val = capValues[id].v; warn = capValues[id].check || v.items[id].tone === "warn"; } else { val = askedSet[id] ? "Asked, no clear answer" : "Not asked yet"; missing = true; } }
           else if (captured[id]) { val = fd[2]; warn = v.items[id].tone === "warn" || v.items[id].s === "check"; }
           else { val = "Not asked yet"; missing = true; }
-          return { label: fd[0], val: val, warn: warn, plain: !warn, fg: missing ? "#8C2F39" : "#1B1F3B", editing: s.editing === key, notEditing: s.editing !== key,
-            edit: function () { self.setState({ editing: s.editing === key ? "" : key }); setTimeout(function () { var el = document.querySelector('input[data-edit]'); if (el) el.focus(); }, 60); },
-            save: function (t) { var e = Object.assign({}, s.edits); e[key] = t; self.setState({ edits: e, editing: "" }); } };
+          var ed = s.editing === key && s.kb;
+          return { label: fd[0], val: val, warn: warn, plain: !warn, fg: missing ? "#8C2F39" : "#1B1F3B", editing: !!ed, notEditing: !ed, typed: ed ? s.kb.text : "",
+            edit: function () { if (ed) { self.kbDone(); return; } self.openKb({ kind: "form", key: key, label: fd[0], text: missing ? "" : val }); } };
         }) };
     });
     var approve = function () {
@@ -714,14 +807,14 @@
       hasNav: s.screen !== "splash", status: status, nav: nav, modeSw: modeSw, toast: s.toast || "", hasToast: !!s.toast,
       round: round, nextVisits: nextVisits, route: route, doneYesterday: DONE_YESTERDAY.map(function (d) { return { name: d[0], what: d[1], time: d[2] }; }),
       doneToday: doneToday, hasDoneToday: doneToday.length > 0,
-      goVisits: function () { go("visits", { day: 1 }); }, goAdd: function () { go("addvisit", { hq: "" }); }, goNewHouse: function () { self._nhT = 0; go("newhouse", { nhStep: 0, nhMic: freshNH() }); if (s.mode === "mic") setTimeout(function () { self.nhStart(); }, 0); },
+      goVisits: function () { go("visits", { day: 1 }); }, goAdd: function () { go("addvisit", { hq: "" }); }, goAddNew: function () { go("addvisit", { hq: "", prev: "home" }); }, goNewHouse: function () { self._nhT = 0; go("newhouse", { nhStep: 0, nhMic: freshNH() }); if (s.mode === "mic") setTimeout(function () { self.nhStart(); }, 0); },
       goHome: function () { go("home"); }, goEarnings: function () { go("earnings"); },
       backVisits: function () { go("home"); }, backAdd: function () { go("visits", { day: 1 }); }, backNH: function () { go("addvisit"); }, backBrief: goBack("visits"),
       days: days, dayLabel: dayObj.label, visitsTitle: visitsTitle, dayRows: dayRows, noDayRows: dayRows.length === 0, isToday: !!dayObj.today,
       setQ: function (t) { self.setState({ q: t }); }, setHQ: function (t) { self.setState({ hq: t }); },
       hhRows: hhRows, sorts: sorts,
       nh: nh, createProfile: createProfile, prof: prof, startNewHH: startNewHH,
-      brief: brief, live: live, forms: forms, approve: approve, backToRec: function () { go("live"); if (mic) setTimeout(function () { self.micStart(); }, 0); },
+      brief: brief, dir: dir, kbd: self.kbView(), live: live, forms: forms, approve: approve, backToRec: function () { go("live"); if (mic) setTimeout(function () { self.micStart(); }, 0); },
       sent: sent, ask: ask, earn: earn
     };
   };
