@@ -6,6 +6,7 @@ Built for **Build for Bharat 2026 · Wispr Flow × Scaler**, Round 2, theme **He
 
 **Most health apps are built for one patient. ASHA Saathi is built for the health worker who looks after a whole village.** India has more than 10.40 lakh ASHAs. Each visit means questions to remember, forms on several government portals, and incentives she has to track herself. Saathi lets her just talk with the family and does the paperwork from the conversation.
 
+- **Live link:** https://asha-saathi-eight.vercel.app (open in Chrome; Demo mode works anywhere, Live mode uses the microphone)
 - **Code:** https://github.com/vedpatil1324-dev/ASHA-Saathi
 - **Run it:** `docker compose up --build`, then open http://localhost:3000 (no keys needed)
 
@@ -13,6 +14,7 @@ Built for **Build for Bharat 2026 · Wispr Flow × Scaler**, Round 2, theme **He
 
 | What | Where | Notes |
 |---|---|---|
+| Live link | https://asha-saathi-eight.vercel.app | Hosted on Vercel as a static site from the `public` folder (see `vercel.json`). Runs on the built-in rules; the optional AI is off, so it shows "key not set". Updates on every push to `main`. |
 | Code | this repository | Public. Starts with one command (`docker compose up --build`) on port 3000, set in `docker-compose.yml`. Shows the app with no secret keys; `.env.example` lists the one optional key. About 3,000 lines of our own code, written during the hackathon, with tests (`npm test`). |
 
 **What it covers**, in the order the brief asks:
@@ -283,7 +285,7 @@ npm test
 
 ## Notes
 
-- Live microphone mode needs **Chrome or Edge**, and the page must be opened as `http://localhost` (or over https) for the browser to allow the mic.
+- Live microphone mode needs **Chrome or Edge**, and the page must be opened as `http://localhost` or over https (the live link is https) for the browser to allow the mic.
 - Data shown is sample data for a demo; the "saved to" apps (Shaishav, ANMOL, MCP card, block registers, WhatsApp groups) are simulated.
 - Planned, not built yet: Wispr Flow speech as the main engine, offline Whisper, offline sync with SMS danger alerts, and connections to the real government portals.
 - The map picture is a screenshot used for the prototype. A licensed or hand-drawn village map should replace it before any public launch.
