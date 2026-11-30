@@ -13,7 +13,7 @@ Built for **Build for Bharat 2026 · Wispr Flow × Scaler**, Round 2, theme **He
 
 | What | Where | Notes |
 |---|---|---|
-| Code | this repository | Starts with one command, no secret keys. `.env.example` lists the optional key. |
+| Code | this repository | Public. Starts with one command (`docker compose up --build`) on port 3000, set in `docker-compose.yml`. Shows the app with no secret keys; `.env.example` lists the one optional key. About 3,000 lines of our own code, written during the hackathon, with tests (`npm test`). |
 
 **What it covers**, in the order the brief asks:
 
