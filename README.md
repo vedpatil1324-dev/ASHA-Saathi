@@ -4,6 +4,11 @@
 
 Built for **Build for Bharat · Wispr Flow × Scaler**, theme *Healthcare*.
 
+**Most health apps are built for one patient. ASHA Saathi is built for the health worker who looks after a whole village.** India has about 10 lakh ASHAs. Each visit means questions to remember, forms on several government portals, and incentives she has to track herself. Saathi lets her just talk with the family and does the paperwork from the conversation.
+
+- **Code:** https://github.com/vedpatil1324-dev/ASHA-Saathi
+- **Run it:** `docker compose up --build`, then open http://localhost:3000 (no keys needed)
+
 ---
 
 ## Run it (one command)
@@ -91,24 +96,28 @@ In Chrome, press `Cmd + Shift + R` so the page loads the new version.
 The screens follow the **Final-Final-Version** frames in the Figma file. Every screen has the Android status bar, and the whole app uses **Instrument Sans** (bundled, works offline).
 
 1. **Splash.** "ASHA saathi · Powered by NHM" shows for 3 seconds, then **Home** opens.
-2. **Home** shows today's round (Today / Week), **Next visits**, **Today's route** on the map with numbered stops and **Start Navigation**, and **Completed yesterday**.
-3. **Add New Visit for Today** (or **See all**) opens **Visits**: a date strip with Friday 29 selected and **Today's visits**. Tap another day to see what is planned.
-   - **Add New Visit for Today** opens **Select Household for Visit**. Search or sort (Recent, Alphabetical, Priority). Tap a family that isn't in today's list and it is **added to today's visits**.
+2. **Home** (Friday, 29 Nov) shows today's round (Today / Week), **Next visits** in walking order, **Today's route** on the village map, **Completed today** and **Completed yesterday**. The map is described in [The village map](#the-village-map).
+3. **See all** opens **Visits**: a date strip with Friday 29 selected and **Today's visits**. Tap another day to see what was done or is planned. Today's list stays the same while you work; progress shows on Home.
+   - **Add New Visit for Today** (on Home or on Visits) opens **Select Household for Visit** directly. Search or sort (Recent, Alphabetical, Priority). Tap a family that isn't in today's list and it is **added to today's visits** and to the map.
    - **New household** registers a family just by talking (step 4).
 4. **Tell Saathi about the family.** Use the **Live / Demo** switch at the top:
    - **Demo** plays the Pandey family conversation and the **Draft profile** fills itself: head of family, address, members with what's due (CBAC, pregnancy, MR dose), and **Ask before you leave**.
    - **Live** uses your microphone. Say, for example, *"Ward 4, mandir ke peeche, Ramdas Pandey ka parivaar. Ramdas ji 58 saal, patni Kamala 54, bahu Sita 24, teen mahine ka garbh. Pota Aarav 2 saal, khasra ka doosra teeka baaki hai."* Saathi builds the same profile from what it hears.
-   - **Create profile** opens **Pandey family added**, with the next visits, document check (✓ / ✕) and where it was registered. **Start Listening** opens the first visit for this family.
-5. **Before the visit** (tap **Meena Sharma** on Home): last visit summary in Hinglish, **You should**, and **Aaj kis liye aaye hain?** Tap a family member to choose the portals and forms (HBNC / U-WIN, ANC / RCH, NCD / CBAC, Ni-kshay). The same **Live / Demo** switch is at the top.
+   - **Create profile** opens **Pandey family added**, with the next visits, document check (✓ / ✕) and where it was registered. The **pencil** on any member opens the on-screen keyboard to correct it. **Start Listening** opens Sita Pandey's first pregnancy visit, built from what was said.
+5. **Before the visit** (tap **Meena Sharma** on Home):
+   - Last visit summary in Hinglish and **You should**.
+   - **Directions to Meena Sharma's House** opens a pop-up with the village map, animating the walk from Sunita's current location to the house, with distance and minutes. **Replay** plays it again.
+   - **Aaj kis liye aaye hain?** lists the family. **No one is selected at first.** Tap a member and a bottom sheet opens with who they are, why forms are due, and the portals and forms (HBNC / U-WIN, ANC / RCH, NCD / CBAC, Ni-kshay). Forms that fit that member are **already ticked and tagged "Recommended"** (see [Recommended forms](#recommended-forms-for-each-family-member)). Change anything and tap **Done**; the chosen forms show under the name.
+   - **Start listening** works once the family has agreed and at least one member is chosen. The same **Live / Demo** switch is at the top.
 6. **Start listening** opens the **Visit transcription**:
-   - **Demo** plays the visit with Rekha Devi line by line, including one noisy moment ("Didn't catch that · asking again").
+   - **Demo** plays the visit with Meena Sharma and her family line by line, including one noisy moment ("Didn't catch that · asking again").
    - **Live** listens through the microphone. Sunita's questions go on the right, the family's answers on the left. A question ticks the item as **asked** (dot) and an answer ticks it **done**. Tap a bubble if the speaker was guessed wrong.
-7. **Finish · Check the form** opens **Forms are ready**: one card per member (newborn and mother), amber **!** on things to watch, a pencil to correct any value, and the portals it goes to (via E-Kavach). **Approve** saves it.
-8. **Visit saved and shared** shows where the record went and the **pay for this visit**. **Done** goes back Home, where the visit moves to **Completed today** and the route updates.
+7. **Finish · Check the form** opens **Forms are ready**: one card per member (baby Raghav and Meena), amber **!** on things to watch, and the portals it goes to (via E-Kavach). The **pencil** on any value raises an **on-screen phone keyboard** from the bottom to correct it (see [Editing](#editing-with-the-on-screen-keyboard)). **Approve** saves it.
+8. **Visit saved and shared** shows where the record went, when the next visit is, and the **pay for this visit**. **Done** goes back Home: the house gets a **tick on the map**, the visit moves to **Completed today**, and the route moves on to the next house.
 9. **Ask** is a chat with Saathi: type, or tap the mic (the input turns into a live waveform; tap the square to stop). Tap the small speaker to hear an answer read aloud.
 10. **Earnings** shows today / this week / this month, approved vs waiting, the next payment, what is waiting for approval, what is in progress, and the full NHM ASHA incentive list.
 
-### Things to say in microphone mode (newborn visit, Rekha Devi)
+### Things to say in microphone mode (newborn visit, Meena Sharma)
 
 | Say | Saathi fills |
 |---|---|
@@ -117,11 +126,64 @@ The screens follow the **Final-Final-Version** frames in the Figma file. Every s
 | "Aankh mein thoda kichad aata hai" | Eyes: mild discharge (*Please check*) |
 | "Din mein 8 se 10 baar doodh peeta hai" | Feeding: 8–10 times a day |
 | "Hatheli aur talwe peele nahi hain" | Palms/soles: not yellow |
-| "Rekha ka bukhar 99 ke aas paas hai" | Mother's temperature: about 99°F |
+| "Meena ka bukhar 99 ke aas paas hai" | Mother's temperature: about 99°F |
 
 The pregnancy, NCD (CBAC) and TB visits have their own phrases too; see `public/js/extract.js`.
 
 ---
+
+## Who's in the demo
+
+The same people, ages and dates are used on every screen: Home, the map, Visits, the visit page, the transcript, the forms, the saved screen, Ask and Earnings. The ASHA is **Sunita**, and the ANM is **ANM Kavita**.
+
+| Household | Visit today | Family members | Next visit |
+|---|---|---|---|
+| **Meena Sharma** | Newborn visit, Day 7 (baby **Raghav**), visit 2 of 6 | Parveshwar Sharma (husband), Shanti Sharma (mother-in-law) | Day 14 · 6 Dec |
+| **Harish ji** | NCD screening (CBAC), 52 | Sarla Devi (wife) | Screening day · 3 Dec |
+| **Ramesh** | TB follow-up, month 3 | Geeta (wife) | Weekly visit · 6 Dec |
+| **Savita Kumari** | Newborn visit, Day 3 (baby girl **Munni**), first home visit after a hospital delivery on 26 Nov | Ravi Kumar (husband), Lalita Devi (mother-in-law) | Day 7 · 3 Dec |
+| Sakshi Verma *(can be added)* | Pregnancy, 7 months | Amit Verma (husband) | BP check · 2 Dec |
+| Kunal Yadav *(can be added)* | NCD screening (CBAC), 46 | | |
+| Mohan Lal *(can be added)* | TB follow-up, month 2 | | |
+| Pandey family *(registered by voice)* | Sita Pandey, first pregnancy check-up, 3 months | Ramdas, Kamala, Raju, Aarav (2, MR dose due) | Check-up · 3 Dec |
+
+**Done yesterday (Thu 28 Nov):** Rekha Devi (last of 6 newborn visits, Day 42), Pooja (new pregnancy registered), Shobha ji (BP follow-up).
+
+Newborn visits follow the HBNC schedule (Day 3, 7, 14, 21, 28, 42), so the next-visit dates, reminders, the Visits calendar and the answers in Ask all agree.
+
+## The village map
+
+The **Today's route** card on Home is a live map of the village:
+
+- **Routes follow the lanes.** Paths are drawn along the village roads (a small lane graph and a shortest-path search in `app.js`), not as straight lines.
+- **Nearest first.** Stops are numbered from where Sunita is now, and **Next visits** uses the same order. The card shows the total distance and walking time.
+- **Where she is.** At the start of the day the blue dot is at her home (Chandani chowk). When a visit starts, the dot moves to that house and the card says "You are at Meena's house".
+- **Done visits get a tick.** After **Approve**, the house shows a blue tick with the name crossed out, the dot steps back onto the lane, and the route recalculates: "Next: Harish ji's house · 440 m".
+- **Start Navigation stays in the app.** It animates Sunita's dot walking to the next house while the path darkens behind her. When she arrives, the button becomes **Open visit**. Nothing opens Google Maps or any other app.
+- The next leg is solid with a flowing dash, later legs are dotted, and all motion turns off if the phone is set to reduce motion.
+
+## Recommended forms for each family member
+
+On **Aaj kis liye aaye hain?** nothing is pre-selected, because the ASHA decides who she is seeing today. When she taps a member, the forms sheet opens with the forms that fit that person already ticked and tagged **Recommended**, and a line saying why:
+
+| Member | Recommended | Why |
+|---|---|---|
+| Meena Sharma | HBNC / U-WIN | Mother, 24 · Day 7 after delivery. Newborn visit for her and baby Raghav |
+| Parveshwar Sharma | NCD / CBAC | Husband, 31 · turned 30 this year, no CBAC screening yet |
+| Shanti Sharma | NCD / CBAC | Mother-in-law, 56 · BP was 140/90 at the June survey |
+| Geeta | Ni-kshay | Wife, 34 · lives with a TB patient, needs contact screening |
+| Ravi Kumar | *nothing* | Husband, 26 · nothing due today (the sheet says so) |
+
+For a family registered by voice, the recommendation comes from what was said: pregnant gives ANC / RCH, a small child gives HBNC / U-WIN, and anyone 30 or older gives NCD / CBAC. She can tick or untick anything and tap **Done**.
+
+## Editing with the on-screen keyboard
+
+Every pencil button (on **Forms are ready** and on the new family's profile) raises a phone keyboard from the bottom, because the app is used on a phone:
+
+- Letters, a shift key, numbers and symbols (**?123**, including ₹ and °), comma, space, full stop and backspace.
+- The field shows the text with a blinking cursor. **Undo changes** brings back the original value, **Cancel** closes without saving, and the blue **✓** saves.
+- On a laptop, the normal keyboard types into it too (Enter saves, Esc cancels).
+- The keyboard is drawn by the app, so it doesn't offer Hindi or voice typing.
 
 ## Pay and incentives
 
@@ -176,11 +238,11 @@ server/ai.js         optional AI understanding (used only when a key is set)
 public/index.html    screens (template)
 public/css/app.css   design: Instrument Sans, blue #3B6BE0, soft cards, subtle motion
 public/js/engine.js  tiny template engine that updates the page without losing scroll or focus
-public/js/app.js     app logic and all screen states
+public/js/app.js     app logic and all screen states, village route (shortest path), on-screen keyboard
 public/js/voice.js   microphone + live waveform
 public/js/extract.js speech → form fields rules (Hindi, Hinglish, English)
 public/js/household.js household profile from speech (names, ages, relations, pregnancy, vaccines due)
-public/js/data.js    demo visits, scripts, checklists, advice, records
+public/js/data.js    the demo cast, visits, scripts, checklists, recommended forms, map lanes, incentives
 test/                tests for the rules (npm test)
 ```
 
@@ -193,4 +255,5 @@ npm test
 ## Notes
 
 - Live microphone mode needs **Chrome or Edge**, and the page must be opened as `http://localhost` (or over https) for the browser to allow the mic.
-- Data shown is sample data for a demo; the "saved to" apps (Shaishav, ANMOL, MCP card) are simulated.
+- Data shown is sample data for a demo; the "saved to" apps (Shaishav, ANMOL, MCP card, block registers, WhatsApp groups) are simulated.
+- The map picture is a screenshot used for the prototype. A licensed or hand-drawn village map should replace it before any public launch.
