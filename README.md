@@ -9,6 +9,35 @@ Built for **Build for Bharat 2026 · Wispr Flow × Scaler**, Round 2, theme **He
 - **Code:** https://github.com/vedpatil1324-dev/ASHA-Saathi
 - **Run it:** `docker compose up --build`, then open http://localhost:3000 (no keys needed)
 
+## Submission materials
+
+| What | Where | Notes |
+|---|---|---|
+| Code | this repository | Starts with one command, no secret keys. `.env.example` lists the optional key. |
+
+**What it covers**, in the order the brief asks:
+
+1. **Problem and solution:** ASHAs spend 1 to 2 hours every evening re-typing visits into up to seven apps and registers; Saathi turns the visit conversation into checked forms. Includes why voice comes first, one visit start to finish, the product, trust and safety, and what is real versus simulated in the prototype.
+2. **Who it is for and the market:** ASHA workers, designed for through one composite persona (Sunita) and a tabular empathy map. Market tiers: Pune and neighbouring districts first (5,000 to 15,000 ASHAs), then Maharashtra (70,000+), then all 10.40 lakh ASHAs. Who else benefits, and the business model (free for ASHAs, paid by state health missions, CSR-backed pilots).
+3. **Third-party dependencies:** every voice provider, model and API, with its cost, availability risk and fallback (see the table below).
+4. **Go-to-market:** a shadow pilot with 25 to 50 ASHAs at 2 to 3 PHCs in rural Pune, block roll-out through ASHA facilitators (20 facilitators onboard 500+ ASHAs), then state scale. Pilot targets (at least 60% less evening paperwork), risks, and what we build at the finale.
+
+## Third-party dependencies
+
+The core flow does not depend on any one outside company. Speech engines only turn audio into text; our own rules decide what goes into each form field.
+
+| Service | Used for | Cost | If it gets costly or stops |
+|---|---|---|---|
+| Browser speech recognition (Chrome, Edge) | Speech to text today, no key | Free | Fall back to on-phone Whisper (planned), then typing or Demo mode |
+| Wispr Flow API (planned) | More accurate code-switched dictation | Paid per use | Fall back to Bhashini or browser speech |
+| Sarvam AI or Bhashini (optional) | Speech, translation and voice across many Indian languages | Sarvam: per minute. Bhashini: free, needs onboarding | Switch to free browser speech or on-phone Whisper |
+| Whisper in the browser, Transformers.js (planned) | Fully offline speech to text | Free, one-time model download | Optional per phone; typing always works |
+| Our rule parser (`public/js/extract.js`, in-house) | Answers to form fields, units, danger signs | ₹0, runs on the phone | Not needed: no outside service |
+| OpenAI GPT-4o-mini (optional) | Extra help mapping answers | A fraction of a rupee per visit (estimate) | Rules run everything; the app shows "key not set" |
+| Browser text to speech | Reading answers aloud in Ask | Free | Answers are always shown as text |
+
+**Languages:** Saathi is built for ASHAs to speak in their own language. The prototype is tested in Hindi and Hinglish today; more Indian languages (Marathi, Bhojpuri, Gujarati, Bengali, Tamil, Telugu and others) plug in through Bhashini or Sarvam, with matching rule vocabularies.
+
 ---
 
 ## Run it (one command)
@@ -229,22 +258,6 @@ Microphone ──► Browser speech recognition (hi-IN, free, no key)
 - **Noise and mishearing:** very low confidence, near-empty speech or 12 seconds of silence show "Didn't catch that, please repeat". Every value keeps the words it came from, so a mistake is easy to spot. Nothing is saved until the ASHA confirms.
 - **Optional AI:** set `OPENAI_API_KEY` (for example in a `.env` file, see `.env.example`) and the server also asks a language model to fill fields. If the key is missing, or the service is slow or down, the app keeps using the built-in rules and shows "AI key not set, using built-in rules".
 - **Privacy:** in demo mode nothing leaves the device. In microphone mode the browser's speech service converts speech to text, and only text is sent to the optional AI.
-
-## Third-party dependencies
-
-The core flow does not depend on any one outside company. Speech engines only turn audio into text; our own rules decide what goes into each form field.
-
-| Service | Used for | Cost | If it gets costly or stops |
-|---|---|---|---|
-| Browser speech recognition (Chrome, Edge) | Speech to text today, no key | Free | Fall back to on-phone Whisper (planned), then typing or Demo mode |
-| Wispr Flow API (planned) | More accurate code-switched dictation | Paid per use | Fall back to Bhashini or browser speech |
-| Sarvam AI or Bhashini (optional) | Speech, translation and voice across many Indian languages | Sarvam: per minute. Bhashini: free, needs onboarding | Switch to free browser speech or on-phone Whisper |
-| Whisper in the browser, Transformers.js (planned) | Fully offline speech to text | Free, one-time model download | Optional per phone; typing always works |
-| Our rule parser (`public/js/extract.js`, in-house) | Answers to form fields, units, danger signs | ₹0, runs on the phone | Not needed: no outside service |
-| OpenAI GPT-4o-mini (optional) | Extra help mapping answers | A fraction of a rupee per visit (estimate) | Rules run everything; the app shows "key not set" |
-| Browser text to speech | Reading answers aloud in Ask | Free | Answers are always shown as text |
-
-**Languages:** Saathi is built for ASHAs to speak in their own language. The prototype is tested in Hindi and Hinglish today; more Indian languages (Marathi, Bhojpuri, Gujarati, Bengali, Tamil, Telugu and others) plug in through Bhashini or Sarvam, with matching rule vocabularies.
 
 ## Project layout
 
