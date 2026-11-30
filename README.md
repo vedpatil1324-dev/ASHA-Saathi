@@ -8,32 +8,8 @@ Built for **Build for Bharat 2026 · Wispr Flow × Scaler**, Round 2, theme **He
 
 - **Code:** https://github.com/vedpatil1324-dev/ASHA-Saathi
 - **Run it:** `docker compose up --build`, then open http://localhost:3000 (no keys needed)
-- **Pitch deck (PDF, 30 pages):** [docs/ASHA_Saathi_Pitch_Deck_Team_Ektara.pdf](docs/ASHA_Saathi_Pitch_Deck_Team_Ektara.pdf)
-- **Demo video:** [YouTube link to be added]
 
-## Submission materials
-
-| What | Where | Notes |
-|---|---|---|
-| Code | this repository | Starts with one command, no secret keys. `.env.example` lists the optional key. |
-| Pitch deck | [docs/ASHA_Saathi_Pitch_Deck_Team_Ektara.pdf](docs/ASHA_Saathi_Pitch_Deck_Team_Ektara.pdf) | 30 pages, under 10 MB, text is selectable. Also editable in our Figma file on the page "Pitch deck · Round 2". |
-| Demo video | YouTube (link to be added) | Under 3 minutes: a 40-second intro, then the working app. |
-| Intro video | [docs/ASHA_Saathi_Intro_40s_1080p.mp4](docs/ASHA_Saathi_Intro_40s_1080p.mp4) | 1080p, with an original, quiet background tune. |
-| Video script | [docs/ASHA_Saathi_Video_Script.pdf](docs/ASHA_Saathi_Video_Script.pdf) | Voiceover, on-screen actions and timings for the recording. |
-
-**What the deck covers**, in the order the brief asks:
-
-1. **Problem and solution (slides 3–14):** ASHAs spend 1 to 2 hours every evening re-typing visits into up to seven apps and registers; Saathi turns the visit conversation into checked forms. Includes why voice comes first, one visit start to finish, the product, trust and safety, and what is real versus simulated in the prototype.
-2. **Who it is for and the market (slides 15–20):** ASHA workers, designed for through one composite persona (Sunita) and a tabular empathy map. Market tiers: Pune and neighbouring districts first (5,000 to 15,000 ASHAs), then Maharashtra (70,000+), then all 10.40 lakh ASHAs. Who else benefits, and the business model (free for ASHAs, paid by state health missions, CSR-backed pilots).
-3. **Third-party dependencies (slides 21–24):** every voice provider, model and API, with its cost, availability risk and fallback (see the table below).
-4. **Go-to-market (slides 25–30):** a shadow pilot with 25 to 50 ASHAs at 2 to 3 PHCs in rural Pune, block roll-out through ASHA facilitators (20 facilitators onboard 500+ ASHAs), then state scale. Pilot targets (at least 60% less evening paperwork), risks, and what we build at the finale.
-
-## Third-party dependencies
-
-The core flow does not depend on any one outside company. Speech engines only turn audio into text; our own rules decide what goes into each form field.
-
-| Service | Used for | Cost | If it gets costly or stops |
-|---|---|---|---|
+---|---|---|---|
 | Browser speech recognition (Chrome, Edge) | Speech to text today, no key | Free | Fall back to on-phone Whisper (planned), then typing or Demo mode |
 | Wispr Flow API (planned) | More accurate code-switched dictation | Paid per use | Fall back to Bhashini or browser speech |
 | Sarvam AI or Bhashini (optional) | Speech, translation and voice across many Indian languages | Sarvam: per minute. Bhashini: free, needs onboarding | Switch to free browser speech or on-phone Whisper |
@@ -265,6 +241,13 @@ Microphone ──► Browser speech recognition (hi-IN, free, no key)
 - **Optional AI:** set `OPENAI_API_KEY` (for example in a `.env` file, see `.env.example`) and the server also asks a language model to fill fields. If the key is missing, or the service is slow or down, the app keeps using the built-in rules and shows "AI key not set, using built-in rules".
 - **Privacy:** in demo mode nothing leaves the device. In microphone mode the browser's speech service converts speech to text, and only text is sent to the optional AI.
 
+## Third-party dependencies
+
+The core flow does not depend on any one outside company. Speech engines only turn audio into text; our own rules decide what goes into each form field.
+
+| Service | Used for | Cost | If it gets costly or stops |
+|
+
 ## Project layout
 
 ```
@@ -279,7 +262,6 @@ public/js/extract.js speech → form fields rules (Hindi, Hinglish, English)
 public/js/household.js household profile from speech (names, ages, relations, pregnancy, vaccines due)
 public/js/data.js    the demo cast, visits, scripts, checklists, recommended forms, map lanes, incentives
 test/                tests for the rules (npm test)
-docs/                pitch deck PDF, demo video script and intro video
 ```
 
 ## Tests
